@@ -1,0 +1,20 @@
+# KubeManifest Risk Analyzer (kmra) Configuration
+
+ignoredRules:
+  # - KS-007 # Example: Ignore missing health probes rule
+
+excludedNamespaces:
+  - kube-system
+  - kube-public
+  - kube-node-lease
+
+excludedFiles:
+  - "*.tmp.yaml"
+  - "vendor/*"
+
+severityThreshold: LOW
+
+workers: 8
+
+customWeights:
+  KS-001: 30 # Increase Privileged Container rule penalty to 30 points

@@ -1,0 +1,128 @@
+package parser
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/bhuvan-somisetty/kmra/internal/domain"
+	"gopkg.in/yaml.v3"
+)
+
+// Parser unmarshals Kubernetes YAML manifest documents into domain.Resource objects.
+type Parser struct{}
+
+// NewParser constructs a new Parser instance.
+func NewParser() *Parser {
+	return &Parser{}
+}
+
+// ParseFile reads a YAML manifest file from disk and parses all contained documents.
+func (p *Parser) ParseFile(filePath string) ([]domain.Resource, error) {
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read file %s: %w", filePath, err)
+	}
+
+	resources, err := p.ParseBytes(data, filePath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse file %s: %w", filePath, err)
+	}
+
+	return resources, nil
+}
+
+// ParseBytes parses a raw byte stream of multi-document YAML content.
+func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, error) {
+	var resources []domain.Resource
+
+	decoder := yaml.NewDecoder(bytes.NewReader(data))
+	for {
+		var node map[string]interface{}
+		err := decoder.Decode(&node)
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			// Skip invalid YAML documents within multi-doc stream
+			continue
+		}
+
+		if len(node) == 0 {
+			continue
+		}
+
+		res, ok := p.ConvertNodeToResource(node, filePath)
+		if ok {
+			resources = append(resources, res)
+		}
+	}
+
+	return resources, nil
+}
+
+// ConvertNodeToResource extracts Kubernetes metadata and PodSpec from unmarshaled YAML node.
+func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath string) (domain.Resource, bool) {
+	apiVersion, _ := node["apiVersion"].(string)
+	kind, _ := node["kind"].(string)
+
+	if kind == "" {
+		return domain.Resource{}, false
+	}
+
+	meta, _ := node["metadata"].(map[string]interface{})
+	name := ""
+	namespace := "default"
+	if meta != nil {
+		if n, ok := meta["name"].(string); ok {
+			name = n
+		}
+		if ns, ok := meta["namespace"].(string); ok && ns != "" {
+			namespace = ns
+		}
+	}
+
+	spec, _ := node["spec"].(map[string]interface{})
+	podSpec := extractPodSpec(kind, spec)
+
+	res := domain.Resource{
+		APIVersion: apiVersion,
+		Kind:       kind,
+		Name:       name,
+		Namespace:  namespace,
+		FilePath:   filePath,
+		Spec:       spec,
+		PodSpec:    podSpec,
+	}
+
+	return res, true
+}
+
+func extractPodSpec(kind string, spec map[string]interface{}) map[string]interface{} {
+	if spec == nil {
+		return nil
+	}
+
+	switch kind {
+	case "Pod":
+		return spec
+	case "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job":
+		if tmpl, ok := spec["template"].(map[string]interface{}); ok {
+			if tmplSpec, ok := tmpl["spec"].(map[string]interface{}); ok {
+				return tmplSpec
+			}
+		}
+	case "CronJob":
+		if jobTmpl, ok := spec["jobTemplate"].(map[string]interface{}); ok {
+			if jobSpec, ok := jobTmpl["spec"].(map[string]interface{}); ok {
+				if tmpl, ok := jobSpec["template"].(map[string]interface{}); ok {
+					if tmplSpec, ok := tmpl["spec"].(map[string]interface{}); ok {
+						return tmplSpec
+					}
+				}
+			}
+		}
+	}
+	return nil
+}

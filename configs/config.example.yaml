@@ -1,0 +1,9 @@
+# kmra Example Configuration Template
+ignoredRules: []
+excludedNamespaces:
+  - kube-system
+  - kube-public
+excludedFiles: []
+severityThreshold: LOW
+workers: 4
+customWeights: {}

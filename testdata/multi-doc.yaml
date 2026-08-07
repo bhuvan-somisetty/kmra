@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-one
+spec:
+  containers:
+  - name: c1
+    image: nginx:1.20
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dep-two
+spec:
+  template:
+    spec:
+      containers:
+      - name: c2
+        image: redis:6
