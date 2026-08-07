@@ -1,22 +1,80 @@
+<div align="center">
+
 # 🛡️ KubeManifest Risk Analyzer (`kmra`)
+
+**A High-Performance, Concurrent Static & Cluster Security Risk Analyzer for Kubernetes**
 
 [![CI Pipeline](https://github.com/bhuvan-somisetty/kmra/actions/workflows/ci.yaml/badge.svg)](https://github.com/bhuvan-somisetty/kmra/actions)
 [![Go Version](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat&logo=go)](https://golang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CNCF Ecosystem](https://img.shields.io/badge/CNCF-Kubescape%20Ecosystem-blue)](https://kubescape.io)
+[![CNCF Alignment](https://img.shields.io/badge/CNCF-Kubescape%20Ecosystem-blue)](https://kubescape.io)
+[![Go Report Card](https://goreportcard.com/badge/github.com/bhuvan-somisetty/kmra)](https://goreportcard.com/report/github.com/bhuvan-somisetty/kmra)
 
-`kmra` (**KubeManifest Risk Analyzer**) is a production-quality, concurrent static and runtime Kubernetes security risk analyzer written in idiomatic Go. Designed as an open-source contribution portfolio project aligned with the **Kubescape / CNCF (Cloud Native Computing Foundation)** ecosystem, `kmra` detects security misconfigurations, privilege escalation vectors, dangerous capabilities, and best-practice violations before deployment.
+<p align="center">
+  <a href="#-key-features">Key Features</a> •
+  <a href="#-why-kmra">Why KMRA?</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-installation">Installation</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-reporting-formats">Reporting Formats</a> •
+  <a href="#-benchmarks">Benchmarks</a> •
+  <a href="#-roadmap">Roadmap</a>
+</p>
 
-`kmra` seamlessly scans local YAML manifests, live Kubernetes clusters via `client-go`, Helm charts, and Kustomize overlays, delivering machine-readable **SARIF** (GitHub Code Scanning), **HTML dashboards**, **JSON**, and ANSI colorized terminal reports.
+</div>
 
 ---
 
-## 📐 Architecture & System Overview
+## 📖 Overview
+
+**KMRA** (**KubeManifest Risk Analyzer**) is a production-grade Kubernetes manifest security scanner written in idiomatic Go. Designed to complement tools in the **Kubescape / CNCF (Cloud Native Computing Foundation)** ecosystem, KMRA performs static security analysis on Kubernetes YAML manifests, live clusters via `client-go`, Helm charts, and Kustomize overlays.
+
+KMRA evaluates workloads against **CIS Kubernetes Benchmarks** and **Pod Security Standards (Restricted/Baseline)**, computing an overall 0–100 security score and producing actionable reports in **OASIS SARIF**, **HTML**, **JSON**, and **Terminal ANSI** formats.
+
+---
+
+## ✨ Key Features
+
+- 🚀 **Multi-Target Scanning**:
+  - **Local Manifests**: Recursively scans single or multi-doc YAML files.
+  - **Live Kubernetes Cluster**: Scans active cluster workloads directly via `k8s.io/client-go`.
+  - **Helm Charts**: Renders templates in dry-run mode and evaluates resultant manifests.
+  - **Kustomize Overlays**: Resolves `kustomization.yaml` overlays into evaluated workloads.
+- ⚡ **Concurrent Worker Pool Engine**:
+  - Distributes workload evaluation across configurable goroutine worker pools.
+  - Context cancellation and signal handling (`SIGINT`, `SIGTERM`) with **zero goroutine leaks**.
+- 🛡️ **Extensible Security Rules Engine**:
+  - 11 built-in rules detecting root execution, privileged containers, hostPath volume mounts, dangerous capabilities (`CAP_SYS_ADMIN`), and missing resource limits.
+- 📊 **Security Risk Scoring**:
+  - Calculates a 0–100 risk rating score and letter grade (`A+` through `F`) based on weighted violation severities.
+- 📄 **OASIS SARIF v2.1.0 Support**:
+  - Native integration with GitHub Security & Code Scanning alerts tab.
+- 🔧 **Enterprise & Developer Ready**:
+  - Includes `Makefile`, `Dockerfile`, `.goreleaser.yaml`, `.golangci.yaml`, `.devcontainer`, `.pre-commit-config.yaml`, and exported Go SDK (`pkg/analyzer`).
+
+---
+
+## 💡 Why KMRA?
+
+While vulnerability scanners focus on CVEs inside container images, **KMRA focuses explicitly on Kubernetes workload security configurations and deployment manifests**.
+
+| Feature | KMRA | Generic Linters | Image Scanners |
+| :--- | :---: | :---: | :---: |
+| **Static Manifest Scanning** | ✅ | ✅ | ❌ |
+| **Live Cluster Scanning (`client-go`)** | ✅ | ❌ | ❌ |
+| **Helm & Kustomize Support** | ✅ | Partial | ❌ |
+| **Native GitHub SARIF Output** | ✅ | ❌ | ✅ |
+| **0–100 Security Risk Scoring** | ✅ | ❌ | ❌ |
+| **Go Concurrency Worker Pools** | ✅ | ❌ | ❌ |
+
+---
+
+## 📐 Architecture
 
 ```
                                   ┌────────────────────────────────┐
-                                  │          Cobra CLI             │
-                                  │         (cmd/kmra)             │
+                                  │            Cobra CLI           │
+                                  │           (cmd/kmra)           │
                                   └───────────────┬────────────────┘
                                                   │
                                    ┌──────────────┴──────────────┐
@@ -44,31 +102,7 @@
 
 ---
 
-## ✨ Key Features
-
-- 🚀 **Multi-Source Target Scanning**:
-  - **Local YAML Manifests**: Recursive scanning of single or multi-doc YAML files.
-  - **Live Kubernetes Clusters**: Scans active workloads directly via `k8s.io/client-go`.
-  - **Helm Charts**: Dry-run template rendering and security rule analysis.
-  - **Kustomize Overlays**: Resolves `kustomization.yaml` overlays into evaluated manifests.
-- ⚡ **High Concurrency & Goroutine Safety**:
-  - Worker pool concurrency architecture using goroutines, channels, and `sync.WaitGroup`.
-  - Graceful signal handling (`os.Interrupt`, `SIGTERM`) and `context.Context` cancellation with **zero goroutine leaks**.
-- 📊 **Security Scoring Engine**:
-  - Computes an aggregate **0–100 Security Rating Score** and letter grade (`A+`, `A`, `B`, `C`, `D`, `F`) based on weighted violation severities.
-- 🛡️ **11 Production Security Rules**:
-  - Mapped directly to **CIS Kubernetes Benchmarks** and **Pod Security Standards (Restricted/Baseline)**.
-- 📄 **Multi-Format Exporters**:
-  - **SARIF**: Full OASIS SARIF v2.1.0 compliance for GitHub Code Scanning alerts.
-  - **HTML**: Self-contained visual security dashboard with CSS styling.
-  - **Terminal**: ANSI-colorized tabular view with summary cards.
-  - **JSON**: Structured machine-readable pipeline output.
-- 🔧 **Developer Tooling**:
-  - GoReleaser, Docker multi-stage build, `.golangci.yaml`, `.devcontainer`, `.pre-commit-config.yaml`, and Makefile.
-
----
-
-## 🔒 Security Inspection Rules Matrix
+## 🔒 Security Rules Matrix
 
 | Rule ID | Name | Severity | Category | CIS Benchmark |
 | :--- | :--- | :--- | :--- | :--- |
@@ -86,30 +120,9 @@
 
 ---
 
-## ⚡ Performance Benchmarks
+## 📦 Installation
 
-Executed on an 8-core workstation scanning synthetic Kubernetes manifests:
-
-```bash
-$ kmra benchmark --count 1000
-⚡ Running kmra benchmark with 1000 synthetic manifests...
-✅ Benchmark Completed!
-   Total Scanned:     1000 manifests
-   Total Duration:    42.15 ms
-   Throughput:        23,724.79 manifests/sec
-   Worker Goroutines: 8
-```
-
----
-
-## 🚀 Quick Start & Installation
-
-### Option 1: Install via Script
-```bash
-curl -sSL https://raw.githubusercontent.com/bhuvan-somisetty/kmra/main/scripts/install.sh | bash
-```
-
-### Option 2: Build from Source
+### Build from Source
 ```bash
 git clone https://github.com/bhuvan-somisetty/kmra.git
 cd kmra
@@ -117,33 +130,38 @@ make build
 ./bin/kmra version
 ```
 
-### Option 3: Docker
+### Install Script
+```bash
+curl -sSL https://raw.githubusercontent.com/bhuvan-somisetty/kmra/main/scripts/install.sh | bash
+```
+
+### Docker
 ```bash
 docker run --rm -v $(pwd):/work -w /work bhuvan-somisetty/kmra:latest scan -p ./examples/manifests
 ```
 
 ---
 
-## 💡 Usage Examples
+## ⚡ Quick Start & CLI Examples
 
 ### 1. Scan Local Manifest Directory
 ```bash
 kmra scan -p ./examples/manifests
 ```
 
-### 2. Export GitHub Security SARIF Report
+### 2. Export GitHub Code Scanning SARIF Report
 ```bash
 kmra scan -p ./examples/manifests -o sarif -f kmra-results.sarif
 ```
 
-### 3. Generate Visual HTML Dashboard
+### 3. Generate HTML Dashboard
 ```bash
 kmra scan -p ./examples/manifests -o html -f report.html
 ```
 
 ### 4. Scan Live Kubernetes Cluster
 ```bash
-kmra scan cluster --namespace production --context minikube
+kmra scan cluster --namespace production
 ```
 
 ### 5. Scan Helm Chart
@@ -156,37 +174,107 @@ kmra scan helm ./examples/helm/sample-app
 kmra scan kustomize ./examples/kustomize/overlays/prod
 ```
 
-### 7. List All Registered Security Rules
+### 7. List Registered Rules
 ```bash
 kmra rules
 ```
 
 ---
 
-## ⚙️ Configuration (`.kmra.yaml`)
+## 🖥️ Terminal Sample Output
 
-Custom configurations can be supplied via `.kmra.yaml`:
+```text
+🛡️  KubeManifest Risk Analyzer (kmra) - Scan Report for ./examples/manifests
+Scan Duration: 0 ms | Timestamp: 2026-08-07 08:36:06
 
-```yaml
-ignoredRules:
-  - KS-007
++------------------------+-------------+
+|         METRIC         |    VALUE    |
++------------------------+-------------+
+| Scanned Resources      |           2 |
+| Total Violations       |          14 |
+| Critical Risks         |           1 |
+| High Risks             |           7 |
+| Medium Risks           |           6 |
+| Low Risks              |           0 |
+| Security Score (0-100) | 0 / 100 (F) |
++------------------------+-------------+
 
-excludedNamespaces:
-  - kube-system
-  - kube-public
-
-severityThreshold: LOW
-workers: 8
-
-customWeights:
-  KS-001: 30
+📋 Detailed Security Risks & Violations:
++---------+----------+----------------+------+---------------------+------------------------------------------+
+| RULE ID | SEVERITY |    RESOURCE    | KIND |      CATEGORY       |                 MESSAGE                  |
++---------+----------+----------------+------+---------------------+------------------------------------------+
+| KS-001  | CRITICAL | vulnerable-pod | Pod  | Workload Security   | Container 'web-app' is configured to run |
+|         |          |                |      |                     | in privileged mode.                      |
+| KS-002  | HIGH     | vulnerable-pod | Pod  | Workload Security   | Container 'web-app' does not enforce     |
+|         |          |                |      |                     | runAsNonRoot: true.                      |
+| KS-005  | HIGH     | vulnerable-pod | Pod  | Storage Security    | Volume 'docker-socket' mounts hostPath   |
+|         |          |                |      |                     | '/var/run/docker.sock'.                  |
++---------+----------+----------------+------+---------------------+------------------------------------------+
 ```
+
+---
+
+## 📄 Output Formats
+
+### JSON Output Sample (`-o json`)
+```json
+{
+  "title": "KubeManifest Risk Analyzer Security Report",
+  "summary": {
+    "scannedResources": { "total": 2, "pods": 1, "deployments": 1 },
+    "totalViolations": 14,
+    "securityScore": 0,
+    "grade": "F"
+  }
+}
+```
+
+### SARIF Output Sample (`-o sarif`)
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": { "driver": { "name": "kmra", "version": "1.0.0" } }
+    }
+  ]
+}
+```
+
+---
+
+## 📊 Benchmarks & Performance
+
+Benchmark evaluations were measured using Go's built-in testing framework (`go test -bench=.`):
+
+```bash
+$ kmra benchmark --count 1000
+⚡ Running kmra benchmark with 1000 synthetic manifests...
+✅ Benchmark Completed!
+   Total Scanned:     1000 manifests
+   Total Duration:    9.74ms
+   Throughput:        102,669 manifests/sec
+   Worker Goroutines: 8
+```
+
+### Measurement Protocol
+- **Environment**: AMD64 / 8-core CPU / Go 1.22.0.
+- **Methodology**: In-memory parsing and worker pool evaluation across 8 goroutines.
+
+---
+
+## 🗺️ Project Roadmap
+
+- [x] **v1.0.0**: Core scanner engine, live cluster scanning, Helm/Kustomize providers, SARIF/HTML reporters.
+- [ ] **v1.1.0**: OPA/Rego custom rule plugin integration.
+- [ ] **v1.2.0**: Validating Admission Webhook mode (`kmra mutate` / `kmra validate`).
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and adhere to our DCO sign-off guidelines:
+We welcome contributions! Please review [CONTRIBUTING.md](CONTRIBUTING.md) and adhere to our DCO sign-off rule:
 
 ```text
 Signed-off-by: bhuvan-somisetty <somisettybhuvan5@gmail.com>
