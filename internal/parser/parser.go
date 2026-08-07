@@ -10,7 +10,9 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// Parser unmarshals Kubernetes YAML manifest documents into domain.Resource objects.
+// Parser streams and unmarshals multi-document Kubernetes YAML content.
+// It normalizes disparate workload kinds (Pods, Deployments, CronJobs) into a unified domain.Resource
+// representation so security rules can evaluate container specs uniformly regardless of parent controller type.
 type Parser struct{}
 
 // NewParser constructs a new Parser instance.
@@ -34,6 +36,8 @@ func (p *Parser) ParseFile(filePath string) ([]domain.Resource, error) {
 }
 
 // ParseBytes parses a raw byte stream of multi-document YAML content.
+// It iterates through YAML document stream separators (---) using yaml.NewDecoder,
+// skipping empty or non-Kubernetes YAML blocks gracefully.
 func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, error) {
 	var resources []domain.Resource
 
@@ -45,7 +49,7 @@ func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, er
 			if err == io.EOF {
 				break
 			}
-			// Skip invalid YAML documents within multi-doc stream
+			// Skip malformed documents in multi-doc YAML streams to remain resilient during bulk scans.
 			continue
 		}
 
@@ -62,7 +66,9 @@ func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, er
 	return resources, nil
 }
 
-// ConvertNodeToResource extracts Kubernetes metadata and PodSpec from unmarshaled YAML node.
+// ConvertNodeToResource converts an unmarshaled YAML map into a domain.Resource.
+// It extracts the embedded PodSpec based on controller type (Deployment -> spec.template.spec,
+// CronJob -> spec.jobTemplate.spec.template.spec) so rules evaluate pod security context consistently.
 func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath string) (domain.Resource, bool) {
 	apiVersion, _ := node["apiVersion"].(string)
 	kind, _ := node["kind"].(string)

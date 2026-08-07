@@ -1,10 +1,10 @@
-# kmra Technical Architecture & Design Document
+# Architecture & Engineering Decision Records (ADR) - `kmra`
 
-`kmra` (KubeManifest Risk Analyzer) is built using **Clean Architecture** principles in Go. It cleanly decouples input manifest providers, parser processing, concurrency worker scheduling, security rule evaluation, and output report rendering.
+This document details the architectural design, component interactions, and engineering decision records behind `kmra` (KubeManifest Risk Analyzer).
 
 ---
 
-## High-Level Architecture Diagram
+## 🏛️ System Architecture Overview
 
 ```
                                   ┌────────────────────────────────┐
@@ -37,30 +37,86 @@
 
 ---
 
-## Core Components
+## 📝 Architecture Decision Records (ADRs)
 
-### 1. Providers (`internal/provider/`)
-Abstracts input sources into standard `domain.Resource` objects:
-- **FileProvider**: Recursively traverses filesystem directories parsing multi-doc YAML files.
-- **ClusterProvider**: Uses `k8s.io/client-go` to dynamically query active pods, deployments, statefulsets, daemonsets, jobs, and cronjobs.
-- **HelmProvider**: Executes in-memory or CLI `helm template` dry-run rendering.
-- **KustomizeProvider**: Resolves `kustomization.yaml` overlays into unmarshaled resources.
+### ADR 001: Clean Architecture Package Separation
+- **Status**: Accepted
+- **Context**: Code must cleanly separate input gathering, manifest parsing, concurrency scheduling, rule evaluation, and CLI presentation.
+- **Decision**: Adopt Standard Go project layout (`cmd/`, `internal/`, `pkg/`).
+  - `cmd/kmra`: Entrypoint and Cobra CLI flags.
+  - `internal/domain`: Pure data models (`Resource`, `Violation`, `Config`, `Severity`).
+  - `internal/engine`: Concurrent worker pool orchestrator.
+  - `internal/rules`: Rule definitions and registry.
+  - `internal/provider`: File, cluster, Helm, and Kustomize manifest collectors.
+  - `internal/reporter`: Output formatters (Terminal, SARIF, HTML, JSON).
+  - `pkg/analyzer`: Exported Go library SDK.
+- **Consequences**: Ensures internal logic cannot be improperly imported outside the repository while providing a clean SDK interface in `pkg/analyzer`.
 
-### 2. Parser (`internal/parser/`)
-Utilizes `gopkg.in/yaml.v3` to stream and unmarshal multi-document Kubernetes YAML streams, extracting metadata and PodTemplateSpecs for workload controllers.
+---
 
-### 3. Worker Pool Scanner Engine (`internal/engine/`)
-Dispatches unmarshaled resources onto Go channels read by a pool of worker goroutines (`cfg.Workers`).
-- Implements `context.Context` timeout and cancellation propagation.
-- Guarantees zero goroutine leaks on worker shutdown.
-- Computes aggregate 0–100 security scores and letter grades.
+### ADR 002: Bounded Worker Pool Concurrency Model
+- **Status**: Accepted
+- **Context**: Scanning directories with hundreds of YAML files can exhaust OS file descriptors or memory if goroutines are spawned unbounded (`go func()`).
+- **Decision**: Implement a bounded worker pool.
+  - Resources are pushed to a buffered channel `resChan`.
+  - A fixed pool of worker goroutines (`cfg.Workers`, default 4–8) reads from `resChan`.
+  - Violations are sent to `violationChan`, collected, and summarized.
+  - Workers monitor `ctx.Done()` for clean cancellation.
+- **Consequences**: Guarantees predictable memory and CPU usage while utilizing multi-core hardware.
 
-### 4. Rule Engine & Registry (`internal/rules/`)
-Contains decoupled, interface-driven security inspection rules implementing `Rule`. Enables thread-safe registration and runtime filtering based on ignore flags or severity thresholds.
+---
 
-### 5. Reporters (`internal/reporter/`)
-Formatters implementing `Reporter`:
-- **Terminal**: ANSI-colored tabular summary cards.
-- **SARIF**: OASIS SARIF v2.1.0 schema for GitHub Security Code Scanning.
-- **HTML**: Self-contained web dashboard.
-- **JSON**: Machine-readable output.
+### ADR 003: Interface-Driven Extensible Rule Engine
+- **Status**: Accepted
+- **Context**: Adding new security checks should not require altering core scanner loops or parser logic.
+- **Decision**: Define a single `Rule` interface:
+  ```go
+  type Rule interface {
+      ID() string
+      Name() string
+      Severity() domain.Severity
+      Category() domain.Category
+      Remediation() string
+      CISBenchmark() string
+      Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error)
+  }
+  ```
+- **Consequences**: New security checks can be implemented in self-contained files and registered in `internal/rules/registry.go` with zero modification to the concurrency engine.
+
+---
+
+### ADR 004: OASIS SARIF v2.1.0 Exporter Integration
+- **Status**: Accepted
+- **Context**: Modern CI/CD pipelines require security scanners to emit standard Static Analysis Results Interchange Format (SARIF) for GitHub Code Scanning tab integration.
+- **Decision**: Implement `SARIFReporter` converting `domain.Report` objects into SARIF v2.1.0 compliant JSON schema.
+- **Consequences**: Enables zero-friction integration with GitHub Actions workflows via `github/codeql-action/upload-sarif`.
+
+---
+
+## 🔄 Concurrency Data Flow Model
+
+```
+[Producer: File/Cluster Provider]
+               │
+               ▼  (Pushes Resources)
+         ┌───────────┐
+         │ resChan   │ (Buffered Channel)
+         └─────┬─────┘
+               │
+      ┌────────┴────────┬────────────────┐
+      ▼                 ▼                ▼
+┌───────────┐     ┌───────────┐    ┌───────────┐
+│ Worker 1  │     │ Worker 2  │    │ Worker N  │  (Bounded Goroutines)
+└─────┬─────┘     └─────┬─────┘    └─────┬─────┘
+      │                 │                │
+      └────────┬────────┴────────────────┘
+               ▼  (Emits Violations)
+         ┌───────────────┐
+         │ violationChan │
+         └───────┬───────┘
+                 ▼
+     [Aggregator & Score Engine]
+                 │
+                 ▼
+     [Report Output Renderers]
+```

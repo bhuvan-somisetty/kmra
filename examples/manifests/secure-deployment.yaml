@@ -1,3 +1,5 @@
+# Sample Secure Kubernetes Deployment Manifest
+# Complies with Pod Security Standards (Restricted) and passes KMRA rules.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -13,6 +15,7 @@ spec:
       labels:
         app: secure-app
     spec:
+      # Fix (KS-011 & KS-002): Top-level SecurityContext enforcing non-root execution
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -20,16 +23,22 @@ spec:
         fsGroup: 10001
       containers:
         - name: secure-container
+          # Fix (KS-003): Immutable pinned digest tag
           image: nginx:1.25.3-alpine@sha256:a592702b59654868add0cf385b090ab7f4d54c0a52044814b706c4b92b67f13f
           securityContext:
+            # Fix (KS-001): Privileged mode disabled
             privileged: false
+            # Fix (KS-010): Privilege escalation disabled
             allowPrivilegeEscalation: false
+            # Fix (KS-009): Immutable read-only root filesystem
             readOnlyRootFilesystem: true
             runAsNonRoot: true
             runAsUser: 10001
             capabilities:
+              # Fix (KS-006): Drop all Linux capabilities
               drop:
                 - ALL
+          # Fix (KS-008): Explicit CPU and Memory resource bounds
           resources:
             requests:
               cpu: 100m
@@ -37,6 +46,7 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          # Fix (KS-007): Liveness and Readiness health probes
           livenessProbe:
             httpGet:
               path: /healthz

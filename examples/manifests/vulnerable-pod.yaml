@@ -1,23 +1,36 @@
+# Sample Insecure Kubernetes Pod Manifest
+# This manifest deliberately triggers 14 KMRA security rules for demonstration.
 apiVersion: v1
 kind: Pod
 metadata:
   name: vulnerable-pod
   namespace: production
 spec:
+  # Violation (KS-004): Host namespace sharing exposes node network and processes
   hostNetwork: true
   hostPID: true
   volumes:
+    # Violation (KS-005): hostPath volume mounts underlying node filesystem
     - name: docker-socket
       hostPath:
         path: /var/run/docker.sock
   containers:
     - name: web-app
+      # Violation (KS-003): Mutable image tag allows untracked container updates
       image: nginx:latest
       securityContext:
+        # Violation (KS-001): Privileged mode grants full root capabilities on host
         privileged: true
+        # Violation (KS-010): Enables child processes to gain elevated privileges
         allowPrivilegeEscalation: true
+        # Violation (KS-009): Writable root filesystem allows malware persistence
         readOnlyRootFilesystem: false
         capabilities:
           add:
+            # Violation (KS-006): Dangerous Linux capabilities granted
             - SYS_ADMIN
             - NET_ADMIN
+      # Violation (KS-007): Missing livenessProbe and readinessProbe
+      # Violation (KS-008): Missing CPU and Memory resource limits/requests
+      # Violation (KS-002): Missing runAsNonRoot: true constraint
+      # Violation (KS-011): Missing top-level securityContext
