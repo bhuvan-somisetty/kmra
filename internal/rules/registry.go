@@ -1,8 +1,6 @@
 package rules
 
 import (
-	"fmt"
-
 	"github.com/bhuvan-somisetty/kmra/internal/config"
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 )
@@ -85,11 +83,4 @@ func (r *Registry) FilteredRules(cfg *domain.Config) []Rule {
 		filtered = append(filtered, rule)
 	}
 	return filtered
-}
-
-// PrintRuleSummary displays registered rule information.
-func (r *Registry) PrintRuleSummary() {
-	for _, rule := range r.All() {
-		fmt.Printf("[%s] %s (%s) - %s\n", rule.ID(), rule.Name(), rule.Severity(), rule.Category())
-	}
 }

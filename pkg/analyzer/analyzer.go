@@ -6,6 +6,7 @@ import (
 	"github.com/bhuvan-somisetty/kmra/internal/config"
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 	"github.com/bhuvan-somisetty/kmra/internal/engine"
+	"github.com/bhuvan-somisetty/kmra/internal/parser"
 	"github.com/bhuvan-somisetty/kmra/internal/provider"
 	"github.com/bhuvan-somisetty/kmra/internal/rules"
 )
@@ -14,6 +15,7 @@ import (
 type Analyzer struct {
 	engine *engine.Engine
 	cfg    *domain.Config
+	parser *parser.Parser
 }
 
 // New constructs an Analyzer with default rules and configuration.
@@ -25,6 +27,7 @@ func New(cfg *domain.Config) *Analyzer {
 	return &Analyzer{
 		engine: engine.NewEngine(reg),
 		cfg:    cfg,
+		parser: parser.NewParser(),
 	}
 }
 
@@ -39,16 +42,12 @@ func (a *Analyzer) ScanPath(ctx context.Context, targetPath string) (*domain.Rep
 	return a.engine.ScanResources(ctx, targetPath, resources, scannedFiles, a.cfg)
 }
 
-// ScanBytes parses raw multi-document YAML bytes and evaluates rules.
+// ScanBytes parses raw multi-document YAML bytes and evaluates security rules.
 func (a *Analyzer) ScanBytes(ctx context.Context, targetName string, data []byte) (*domain.Report, error) {
-	p := provider.NewFileProvider()
-	res, _, err := p.CollectManifests("", a.cfg)
-	_ = res
-	_ = err
-	
-	// Direct bytes scan
-	parsed, err := provider.NewHelmProvider().RenderAndParse(targetName)
-	_ = parsed
+	resources, err := a.parser.ParseBytes(data, targetName)
+	if err != nil {
+		return nil, err
+	}
 
-	return nil, nil
+	return a.engine.ScanResources(ctx, targetName, resources, []string{targetName}, a.cfg)
 }
