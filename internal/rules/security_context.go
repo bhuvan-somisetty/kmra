@@ -29,7 +29,7 @@ func (r *MissingSecurityContextRule) Evaluate(ctx context.Context, res domain.Re
 	}
 
 	podSecCtx, _ := res.PodSpec["securityContext"].(map[string]interface{})
-	if podSecCtx == nil || len(podSecCtx) == 0 {
+	if len(podSecCtx) == 0 {
 		msg := "Pod specification does not define a top-level securityContext."
 		violations = append(violations, NewViolation(r, res, msg))
 	}
@@ -37,7 +37,7 @@ func (r *MissingSecurityContextRule) Evaluate(ctx context.Context, res domain.Re
 	containers := extractContainers(res.PodSpec)
 	for _, c := range containers {
 		secCtx, _ := c["securityContext"].(map[string]interface{})
-		if secCtx == nil || len(secCtx) == 0 {
+		if len(secCtx) == 0 {
 			msg := fmt.Sprintf("Container '%s' does not define a container-level securityContext.", c["name"])
 			violations = append(violations, NewViolation(r, res, msg))
 		}

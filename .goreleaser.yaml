@@ -18,7 +18,7 @@ builds:
       - arm64
     main: ./cmd/kmra
     ldflags:
-      - -s -w -X github.com/bhuvan-somisetty/kmra/cmd/kmra.Version={{.Version}} -X github.com/bhuvan-somisetty/kmra/cmd/kmra.GitCommit={{.Commit}} -X github.com/bhuvan-somisetty/kmra/cmd/kmra.BuildDate={{.Date}}
+      - -s -w -X main.Version={{.Version}} -X main.GitCommit={{.Commit}} -X main.BuildDate={{.Date}}
 
 archives:
   - format: tar.gz

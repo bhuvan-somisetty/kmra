@@ -26,7 +26,7 @@ func CalculateScore(violations []domain.Violation, totalResources int, cfg *doma
 		score = 0
 	}
 
-	grade := "F"
+	var grade string
 	switch {
 	case score >= 95:
 		grade = "A+"

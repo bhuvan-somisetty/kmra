@@ -9,7 +9,7 @@ all: lint test build
 build:
 	@echo "==> Building kmra binary..."
 	@mkdir -p $(BUILD_DIR)
-	go build -ldflags "-X github.com/bhuvan-somisetty/kmra/cmd/kmra.Version=v1.0.0 -X github.com/bhuvan-somisetty/kmra/cmd/kmra.GitCommit=$(shell git rev-parse --short HEAD 2>/dev/null || echo 'dev')" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/kmra
+	go build -ldflags "-X main.Version=v1.0.0 -X main.GitCommit=$(shell git rev-parse --short HEAD 2>/dev/null || echo 'dev')" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/kmra
 
 test:
 	@echo "==> Running unit tests..."

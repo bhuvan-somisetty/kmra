@@ -1,0 +1,47 @@
+name: Live Demo Report
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: true
+      - name: Build kmra
+        run: make build
+      - name: Generate sample reports
+        run: |
+          mkdir -p site
+          ./bin/kmra scan -p ./examples/manifests -o html -f site/index.html || true
+          ./bin/kmra scan -p ./examples/manifests/vulnerable-pod.yaml -o html -f site/vulnerable.html || true
+          ./bin/kmra scan -p ./examples/manifests/secure-deployment.yaml -o html -f site/secure.html || true
+          ./bin/kmra scan -p ./examples/manifests -o json -f site/report.json || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

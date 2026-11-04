@@ -41,9 +41,9 @@ func (p *FileProvider) CollectManifests(targetPath string, cfg *domain.Config) (
 		if cfg.IsPathExcluded(targetPath) {
 			return nil, nil, nil
 		}
-		res, err := p.parser.ParseFile(targetPath)
-		if err != nil {
-			return nil, nil, err
+		res, parseErr := p.parser.ParseFile(targetPath)
+		if parseErr != nil {
+			return nil, nil, parseErr
 		}
 		scannedFiles = append(scannedFiles, targetPath)
 		return res, scannedFiles, nil
