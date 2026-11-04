@@ -15,7 +15,7 @@ COPY . .
 
 # Build statically linked binary
 RUN CGO_ENABLED=0 GOOS=linux go build \
-    -ldflags="-w -s -X main.Version=v1.0.0" \
+    -ldflags="-w -s -X main.Version=v1.0.1" \
     -o /app/bin/kmra ./cmd/kmra
 
 # Final Stage
