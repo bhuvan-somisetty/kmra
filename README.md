@@ -1,20 +1,48 @@
-# KubeManifest Risk Analyzer (`kmra`)
+<div align="center">
 
-[![CI Pipeline](https://github.com/bhuvan-somisetty/kmra/actions/workflows/ci.yaml/badge.svg)](https://github.com/bhuvan-somisetty/kmra/actions)
-[![Go Version](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat&logo=go)](https://golang.org)
-[![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/kmra)](https://github.com/bhuvan-somisetty/kmra/releases)
-[![Live Report](https://img.shields.io/badge/Live-Sample%20Report-2ea44f)](https://bhuvan-somisetty.github.io/kmra/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Project Status](https://img.shields.io/badge/Status-Active%20Educational%20OS-blue)](https://github.com/bhuvan-somisetty/kmra)
+# kmra · KubeManifest Risk Analyzer
 
-`kmra` (**KubeManifest Risk Analyzer**) is an open-source static security analysis tool written in Go that inspects Kubernetes YAML manifests, live cluster workloads, Helm charts, and Kustomize overlays for security misconfigurations and best-practice violations.
+### Catch dangerous Kubernetes configs before they reach production
 
-This project was built as an educational and technical exploration into Kubernetes security analysis, Go concurrency patterns, and modular CLI design. It complements ecosystem tools like **Kubescape** and **kubevuln** by providing lightweight, manifest-level static risk detection.
+A fast, open-source security scanner written in Go. It checks Kubernetes YAML, Helm charts, Kustomize overlays
+and live clusters against **11 CIS-benchmark rules**, scores them **0–100**, and reports to your terminal,
+HTML, JSON or **GitHub Code Scanning (SARIF)**.
 
+[![Live report](https://img.shields.io/badge/live-sample_report-00add8?style=for-the-badge&logo=githubpages&logoColor=white)](https://bhuvan-somisetty.github.io/kmra/)
+[![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/kmra?style=for-the-badge&logo=github&color=0f172a)](https://github.com/bhuvan-somisetty/kmra/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/bhuvan-somisetty/kmra/ci.yaml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/bhuvan-somisetty/kmra/actions)
+[![Docker](https://img.shields.io/badge/ghcr.io-kmra-2496ed?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/bhuvan-somisetty/kmra/pkgs/container/kmra)
 
-<p align="center"><img src="docs/assets/demo.gif" alt="kmra demo" width="900"></p>
+![Go](https://img.shields.io/badge/Go_1.22-00add8?style=flat-square&logo=go&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/client--go-326ce5?style=flat-square&logo=kubernetes&logoColor=white)
+![Helm](https://img.shields.io/badge/Helm-0f1689?style=flat-square&logo=helm&logoColor=white)
+![SARIF](https://img.shields.io/badge/SARIF-2.1.0-f97316?style=flat-square)
+![CIS](https://img.shields.io/badge/CIS_Benchmark-K8s_v1.23-22c55e?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-eab308?style=flat-square)
 
-## 🔗 Try It
+**[See a live report](https://bhuvan-somisetty.github.io/kmra/)** · [Download](https://github.com/bhuvan-somisetty/kmra/releases) · [Rules](#-security-rules-matrix) · [Quick start](#-quick-start--usage-examples) · [Design decisions](#-engineering-decisions--tradeoffs)
+
+<br />
+
+<img src="docs/assets/demo.gif" alt="kmra scanning a vulnerable pod and a secure deployment in the terminal" width="100%" />
+
+</div>
+
+## ✦ At a glance
+
+<div align="center">
+
+| **11** | **4** | **4** | **~100k** | **6** | **0–100** |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| CIS-mapped rules | inputs: YAML, Helm, Kustomize, live cluster | outputs: terminal, HTML, JSON, SARIF | manifests per second | release binaries | security score + grade |
+
+</div>
+
+## ✦ Tech Stack
+
+<img src="docs/assets/tech-stack.svg" alt="kmra tech stack: Go 1.22, Cobra, worker pool, client-go, Helm, Kustomize, tablewriter terminal output, SARIF 2.1.0, HTML and JSON reports, CIS Benchmark, Pod Security Standards, GoReleaser, Docker on GHCR, GitHub Pages, GitHub Actions, golangci-lint and go test" width="100%" />
+
+## ✦ Try It
 
 | | |
 | :--- | :--- |
@@ -38,7 +66,7 @@ This project was built as an educational and technical exploration into Kubernet
 
 ---
 
-## 🎯 Why I Built KMRA
+## ✦ Why I Built KMRA
 
 While exploring Kubernetes security tooling and contributing to cloud-native open source, I wanted to build a hands-on project to understand:
 
@@ -51,7 +79,7 @@ While exploring Kubernetes security tooling and contributing to cloud-native ope
 
 ---
 
-## 📐 Design Goals
+## ✦ Design Goals
 
 - **Idiomatic Go**: Write clear, maintainable Go following standard package organization and context propagation conventions.
 - **Bounded Concurrency**: Use worker pool patterns to process large sets of manifests efficiently without spawning unbounded goroutines.
@@ -61,7 +89,7 @@ While exploring Kubernetes security tooling and contributing to cloud-native ope
 
 ---
 
-## 🧠 Engineering Decisions & Tradeoffs
+## ✦ Engineering Decisions & Tradeoffs
 
 ### 1. Language: Go
 - **Problem**: Need a fast, strongly typed language with first-class Kubernetes API support and built-in concurrency primitives.
@@ -95,7 +123,7 @@ While exploring Kubernetes security tooling and contributing to cloud-native ope
 
 ---
 
-## 🔒 Security Rules Matrix
+## ✦ Security Rules Matrix
 
 | Rule ID | Name | Severity | Category | CIS Benchmark |
 | :--- | :--- | :--- | :--- | :--- |
@@ -113,7 +141,7 @@ While exploring Kubernetes security tooling and contributing to cloud-native ope
 
 ---
 
-## 💻 Quick Start & Usage Examples
+## ✦ Quick Start & Usage Examples
 
 ### Build from Source
 ```bash
@@ -150,7 +178,7 @@ make build
 
 ---
 
-## 🖥️ Terminal Sample Output
+## ✦ Terminal Sample Output
 
 ```text
 🛡️  KubeManifest Risk Analyzer (kmra) - Scan Report for ./examples/manifests
@@ -183,7 +211,7 @@ Scan Duration: 1 ms | Timestamp: 2026-08-07 08:36:06
 
 ---
 
-## 📊 Benchmarks & Measurement Protocol
+## ✦ Benchmarks & Measurement Protocol
 
 Benchmarks are measured using Go's standard benchmark framework (`go test -bench=. ./internal/engine ./internal/parser`):
 
@@ -201,7 +229,7 @@ $ ./bin/kmra benchmark --count 1000
 
 ---
 
-## 🗺️ Project Roadmap
+## ✦ Project Roadmap
 
 - [x] **v1.0.0**: Core worker pool scanner engine, `client-go` cluster provider, Helm/Kustomize providers, SARIF/HTML reporters.
 - [ ] **v1.1.0**: Custom OPA/Rego policy evaluation engine integration.
@@ -209,7 +237,7 @@ $ ./bin/kmra benchmark --count 1000
 
 ---
 
-## 🤝 Contributing
+## ✦ Contributing
 
 Contributions and feedback are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for local development instructions and Developer Certificate of Origin (DCO) commit sign-off rules:
 
@@ -219,6 +247,6 @@ Signed-off-by: bhuvan-somisetty <somisettybhuvan5@gmail.com>
 
 ---
 
-## 📄 License
+## ✦ License
 
 Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
