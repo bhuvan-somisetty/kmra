@@ -10,16 +10,22 @@ import (
 // RunAsRootRule detects containers configured to run as root user (UID 0 or runAsNonRoot missing/false).
 type RunAsRootRule struct{}
 
-func (r *RunAsRootRule) ID() string           { return "KS-002" }
-func (r *RunAsRootRule) Name() string         { return "Container Running as Root" }
-func (r *RunAsRootRule) Description() string  { return "Containers should run with non-root user privileges to restrict potential breakout impact." }
+func (r *RunAsRootRule) ID() string   { return "KS-002" }
+func (r *RunAsRootRule) Name() string { return "Container Running as Root" }
+func (r *RunAsRootRule) Description() string {
+	return "Containers should run with non-root user privileges to restrict potential breakout impact."
+}
 func (r *RunAsRootRule) Severity() domain.Severity { return domain.SeverityHigh }
 func (r *RunAsRootRule) Category() domain.Category { return domain.CategoryWorkloadSecurity }
 func (r *RunAsRootRule) Remediation() string {
 	return "Set `securityContext.runAsNonRoot: true` and specify a non-zero UID in `runAsUser`."
 }
-func (r *RunAsRootRule) Reference() string { return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted" }
-func (r *RunAsRootRule) K8sDocURL() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" }
+func (r *RunAsRootRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted"
+}
+func (r *RunAsRootRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+}
 func (r *RunAsRootRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.6" }
 
 func (r *RunAsRootRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
