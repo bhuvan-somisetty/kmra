@@ -25,6 +25,7 @@ var (
 	kubeConfig    string
 	kubeContext   string
 	kubeNamespace string
+	failOn        string
 )
 
 var scanCmd = &cobra.Command{
@@ -60,6 +61,8 @@ func init() {
 	scanCmd.PersistentFlags().StringVarP(&sevThreshold, "severity", "s", "LOW", "Minimum severity threshold: CRITICAL, HIGH, MEDIUM, LOW")
 	scanCmd.PersistentFlags().IntVarP(&workerCount, "workers", "w", 4, "Number of concurrent scanning goroutines")
 	scanCmd.PersistentFlags().IntVar(&failScore, "fail-score", 0, "Exit with code 1 if security score falls below this threshold")
+
+	scanCmd.PersistentFlags().StringVar(&failOn, "fail-on", "", "Exit with code 1 if any finding is at or above this severity")
 
 	scanClusterCmd.Flags().StringVar(&kubeConfig, "kubeconfig", "", "Path to kubeconfig file")
 	scanClusterCmd.Flags().StringVar(&kubeContext, "context", "", "Kubernetes context name")
@@ -175,6 +178,18 @@ func applyFlagOverrides(cmd *cobra.Command, cfg *domain.Config) error {
 	if !reporter.IsFormat(outputFormat) {
 		return fmt.Errorf("unknown output format %q (want one of %s)", outputFormat, strings.Join(reporter.Formats, ", "))
 	}
+	if failOn != "" {
+		threshold, err := domain.ParseSeverity(failOn)
+		if err != nil {
+			return fmt.Errorf("--fail-on: %w", err)
+		}
+		for _, v := range report.Violations {
+			if v.Severity.Rank() >= threshold.Rank() {
+				return fmt.Errorf("found %s finding %s on %s/%s (--fail-on %s)", v.Severity, v.RuleID, v.Kind, v.ResourceName, threshold)
+			}
+		}
+	}
+
 	return nil
 }
 
