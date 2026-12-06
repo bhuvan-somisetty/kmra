@@ -154,6 +154,7 @@ type Config struct {
 	SeverityThreshold  Severity       `yaml:"severityThreshold" json:"severityThreshold"`
 	Workers            int            `yaml:"workers" json:"workers"`
 	CustomWeights      map[string]int `yaml:"customWeights" json:"customWeights"`
+	OnlyRules          []string       `yaml:"onlyRules" json:"onlyRules"`
 }
 
 // IsPathExcluded checks if a given file matches any excluded pattern.
