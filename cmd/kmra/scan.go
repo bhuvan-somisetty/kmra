@@ -54,11 +54,11 @@ var scanKustomizeCmd = &cobra.Command{
 
 func init() {
 	scanCmd.Flags().StringVarP(&targetPath, "path", "p", ".", "Path to YAML manifest file or directory")
-	scanCmd.Flags().StringVarP(&outputFormat, "output", "o", "terminal", "Output format: terminal, json, html, sarif")
-	scanCmd.Flags().StringVarP(&outputFile, "file", "f", "", "Write report output to specified file path instead of stdout")
-	scanCmd.Flags().StringVarP(&sevThreshold, "severity", "s", "LOW", "Minimum severity threshold: CRITICAL, HIGH, MEDIUM, LOW")
-	scanCmd.Flags().IntVarP(&workerCount, "workers", "w", 4, "Number of concurrent scanning goroutines")
-	scanCmd.Flags().IntVar(&failScore, "fail-score", 0, "Exit with code 1 if security score falls below this threshold")
+	scanCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "terminal", "Output format: terminal, json, html, sarif, markdown, junit, csv")
+	scanCmd.PersistentFlags().StringVarP(&outputFile, "file", "f", "", "Write report output to specified file path instead of stdout")
+	scanCmd.PersistentFlags().StringVarP(&sevThreshold, "severity", "s", "LOW", "Minimum severity threshold: CRITICAL, HIGH, MEDIUM, LOW")
+	scanCmd.PersistentFlags().IntVarP(&workerCount, "workers", "w", 4, "Number of concurrent scanning goroutines")
+	scanCmd.PersistentFlags().IntVar(&failScore, "fail-score", 0, "Exit with code 1 if security score falls below this threshold")
 
 	scanClusterCmd.Flags().StringVar(&kubeConfig, "kubeconfig", "", "Path to kubeconfig file")
 	scanClusterCmd.Flags().StringVar(&kubeContext, "context", "", "Kubernetes context name")
