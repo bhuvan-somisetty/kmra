@@ -39,6 +39,10 @@ jobs:
       - name: Run Sample Scan
         run: ./bin/kmra scan -p ./examples/manifests -o sarif -f kmra-results.sarif
 
+      - name: Write Job Summary
+        if: always()
+        run: ./bin/kmra scan -p ./examples/manifests -o markdown >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload SARIF Report to GitHub Security Tab
         uses: github/codeql-action/upload-sarif@v3
         if: always()
