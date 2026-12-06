@@ -53,6 +53,10 @@ type Resource struct {
 	RawYAML    string                 `json:"rawYaml"`
 	Spec       map[string]interface{} `json:"spec"`
 	PodSpec    map[string]interface{} `json:"podSpec"`
+
+	// Labels and Annotations are copied from metadata so rules and suppressions can read them.
+	Labels      map[string]string `json:"labels,omitempty"`
+	Annotations map[string]string `json:"annotations,omitempty"`
 }
 
 // Violation represents a security risk or rule failure detected on a resource.
