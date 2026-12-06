@@ -46,10 +46,12 @@ type sarifMultiformatText struct {
 }
 
 type sarifResult struct {
-	RuleID    string               `json:"ruleId"`
-	Level     string               `json:"level"`
-	Message   sarifMultiformatText `json:"message"`
-	Locations []sarifLocation      `json:"locations"`
+	RuleID              string               `json:"ruleId"`
+	Level               string               `json:"level"`
+	Message             sarifMultiformatText `json:"message"`
+	Locations           []sarifLocation      `json:"locations"`
+	PartialFingerprints map[string]string    `json:"partialFingerprints,omitempty"`
+	dropLocationsTag    []sarifLocation      `json:"locations"`
 }
 
 type sarifLocation struct {
@@ -106,8 +108,9 @@ func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 		}
 
 		results = append(results, sarifResult{
-			RuleID: v.RuleID,
-			Level:  level,
+			RuleID:              v.RuleID,
+			Level:               level,
+			PartialFingerprints: map[string]string{"kmra/v1": v.Fingerprint},
 			Message: sarifMultiformatText{
 				Text: v.Message,
 			},
