@@ -64,7 +64,7 @@ func TestExplainAndRulesJSON(t *testing.T) {
 		t.Fatal(err)
 	}
 	var list []map[string]string
-	if err := json.Unmarshal([]byte(out), &list); err != nil || len(list) < 27 {
+	if err = json.Unmarshal([]byte(out), &list); err != nil || len(list) < 27 {
 		t.Fatalf("rules json: %v, %d rules", err, len(list))
 	}
 }
