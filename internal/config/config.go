@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -34,9 +35,14 @@ func LoadConfig(path string) (*domain.Config, error) {
 
 	if targetPath != "" {
 		data, err := os.ReadFile(targetPath)
+		if err != nil && path != "" {
+			return nil, fmt.Errorf("reading config %s: %w", targetPath, err)
+		}
 		if err == nil {
 			var fileCfg domain.Config
-			if err := yaml.Unmarshal(data, &fileCfg); err == nil {
+			if err := yaml.Unmarshal(data, &fileCfg); err != nil {
+				return nil, fmt.Errorf("parsing config %s: %w", targetPath, err)
+			} else {
 				if len(fileCfg.IgnoredRules) > 0 {
 					cfg.IgnoredRules = fileCfg.IgnoredRules
 				}
