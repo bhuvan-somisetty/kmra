@@ -2,14 +2,14 @@ BINARY_NAME=kmra
 BUILD_DIR=bin
 GO_FILES=$(shell find . -name "*.go" -type f)
 
-.PHONY: all build test bench lint docker-build clean help
+.PHONY: all build test bench lint fmt cover vuln docker-build clean help
 
 all: lint test build
 
 build:
 	@echo "==> Building kmra binary..."
 	@mkdir -p $(BUILD_DIR)
-	go build -ldflags "-X main.Version=v1.0.1 -X main.GitCommit=$(shell git rev-parse --short HEAD 2>/dev/null || echo 'dev')" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/kmra
+	go build -ldflags "-X main.Version=v1.1.0 -X main.GitCommit=$(shell git rev-parse --short HEAD 2>/dev/null || echo 'dev')" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/kmra
 
 test:
 	@echo "==> Running unit tests..."
@@ -26,6 +26,17 @@ lint:
 	else \
 		echo "golangci-lint is not installed. Skipping..."; \
 	fi
+
+fmt:
+	@echo "==> Checking gofmt..."
+	@test -z "$$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+cover:
+	go test -coverprofile=coverage.out ./...
+	go tool cover -func=coverage.out | tail -1
+
+vuln:
+	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
 docker-build:
 	@echo "==> Building Docker image..."
