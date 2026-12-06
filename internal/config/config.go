@@ -89,6 +89,14 @@ func LoadConfig(path string) (*domain.Config, error) {
 		}
 	}
 
+	if cfg.SeverityThreshold != "" {
+		sev, err := domain.ParseSeverity(string(cfg.SeverityThreshold))
+		if err != nil {
+			return nil, fmt.Errorf("severityThreshold: %w", err)
+		}
+		cfg.SeverityThreshold = sev
+	}
+
 	if nsStr := os.Getenv("KMRA_EXCLUDED_NAMESPACES"); nsStr != "" {
 		cfg.ExcludedNamespaces = nil
 		for _, ns := range strings.Split(nsStr, ",") {
