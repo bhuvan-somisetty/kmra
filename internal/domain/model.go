@@ -143,6 +143,7 @@ type Report struct {
 	Summary      ScanSummary `json:"summary"`
 	Violations   []Violation `json:"violations"`
 	ScannedFiles []string    `json:"scannedFiles"`
+	ToolVersion  string      `json:"toolVersion,omitempty"`
 }
 
 // Config represents runtime configuration parameters for kmra scanner.
