@@ -58,6 +58,11 @@ type sarifLocation struct {
 
 type sarifPhysicalLocation struct {
 	ArtifactLocation sarifArtifactLocation `json:"artifactLocation"`
+	Region           *sarifRegion          `json:"region,omitempty"`
+}
+
+type sarifRegion struct {
+	StartLine int `json:"startLine"`
 }
 
 type sarifArtifactLocation struct {
@@ -112,6 +117,7 @@ func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 						ArtifactLocation: sarifArtifactLocation{
 							URI: filePath,
 						},
+						Region: region(v.Line),
 					},
 				},
 			},
