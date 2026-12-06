@@ -10,17 +10,25 @@ import (
 // PrivilegedContainerRule detects containers configured with privileged execution permissions.
 type PrivilegedContainerRule struct{}
 
-func (r *PrivilegedContainerRule) ID() string           { return "KS-001" }
-func (r *PrivilegedContainerRule) Name() string         { return "Privileged Container Execution" }
-func (r *PrivilegedContainerRule) Description() string  { return "Containers running as privileged gain all root capabilities and host device access." }
+func (r *PrivilegedContainerRule) ID() string   { return "KS-001" }
+func (r *PrivilegedContainerRule) Name() string { return "Privileged Container Execution" }
+func (r *PrivilegedContainerRule) Description() string {
+	return "Containers running as privileged gain all root capabilities and host device access."
+}
 func (r *PrivilegedContainerRule) Severity() domain.Severity { return domain.SeverityCritical }
 func (r *PrivilegedContainerRule) Category() domain.Category { return domain.CategoryWorkloadSecurity }
 func (r *PrivilegedContainerRule) Remediation() string {
 	return "Set `securityContext.privileged: false` on container security contexts."
 }
-func (r *PrivilegedContainerRule) Reference() string { return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted" }
-func (r *PrivilegedContainerRule) K8sDocURL() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" }
-func (r *PrivilegedContainerRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.1" }
+func (r *PrivilegedContainerRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted"
+}
+func (r *PrivilegedContainerRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+}
+func (r *PrivilegedContainerRule) CISBenchmark() string {
+	return "CIS Kubernetes Benchmark v1.23 - 5.2.1"
+}
 
 func (r *PrivilegedContainerRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
 	var violations []domain.Violation
