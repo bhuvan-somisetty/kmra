@@ -41,6 +41,7 @@ func (p *FileProvider) CollectManifests(targetPath string, cfg *domain.Config) (
 		if cfg.IsPathExcluded(targetPath) {
 			return nil, nil, nil
 		}
+		targetPath = filepath.ToSlash(targetPath)
 		res, parseErr := p.parser.ParseFile(targetPath)
 		if parseErr != nil {
 			return nil, nil, parseErr
@@ -67,6 +68,7 @@ func (p *FileProvider) CollectManifests(targetPath string, cfg *domain.Config) (
 			return nil
 		}
 
+		path = filepath.ToSlash(path)
 		resources, err := p.parser.ParseFile(path)
 		if err != nil {
 			// Skip unparseable files, maintain resilience
