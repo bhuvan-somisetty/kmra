@@ -1,0 +1,34 @@
+# Network objects that expose workloads more than needed.
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-panel
+  namespace: internal-tools
+spec:
+  # KS-018: reachable on every node's IP
+  type: NodePort
+  selector:
+    app: admin-panel
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shop
+  namespace: storefront
+spec:
+  # KS-024: no tls section, so traffic is plain HTTP
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shop
+                port:
+                  number: 80
