@@ -33,6 +33,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&HostPortRule{})
 	reg.Register(&DefaultNamespaceRule{})
 	reg.Register(&SeccompProfileRule{})
+	reg.Register(&SecretInEnvRule{})
 
 	return reg
 }
