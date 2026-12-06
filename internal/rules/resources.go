@@ -10,16 +10,22 @@ import (
 // ResourceLimitsRule detects containers lacking CPU/Memory requests or limits.
 type ResourceLimitsRule struct{}
 
-func (r *ResourceLimitsRule) ID() string           { return "KS-008" }
-func (r *ResourceLimitsRule) Name() string         { return "Missing Resource Limits and Requests" }
-func (r *ResourceLimitsRule) Description() string  { return "Unconstrained containers can cause node resource starvation (OOMKilled) or Denial of Service." }
+func (r *ResourceLimitsRule) ID() string   { return "KS-008" }
+func (r *ResourceLimitsRule) Name() string { return "Missing Resource Limits and Requests" }
+func (r *ResourceLimitsRule) Description() string {
+	return "Unconstrained containers can cause node resource starvation (OOMKilled) or Denial of Service."
+}
 func (r *ResourceLimitsRule) Severity() domain.Severity { return domain.SeverityMedium }
 func (r *ResourceLimitsRule) Category() domain.Category { return domain.CategoryResourceManagement }
 func (r *ResourceLimitsRule) Remediation() string {
 	return "Define explicit `resources.requests` and `resources.limits` for both CPU and memory."
 }
-func (r *ResourceLimitsRule) Reference() string { return "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" }
-func (r *ResourceLimitsRule) K8sDocURL() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/assign-cpu-resource/" }
+func (r *ResourceLimitsRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+}
+func (r *ResourceLimitsRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/assign-cpu-resource/"
+}
 func (r *ResourceLimitsRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.13" }
 
 func (r *ResourceLimitsRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
