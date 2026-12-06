@@ -9,9 +9,9 @@ import (
 
 func TestRules_TableDriven(t *testing.T) {
 	tests := []struct {
-		name          string
-		rule          Rule
-		resource      domain.Resource
+		name           string
+		rule           Rule
+		resource       domain.Resource
 		wantViolations int
 	}{
 		{
