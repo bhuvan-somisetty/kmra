@@ -53,7 +53,6 @@ type sarifResult struct {
 	Message             sarifMultiformatText `json:"message"`
 	Locations           []sarifLocation      `json:"locations"`
 	PartialFingerprints map[string]string    `json:"partialFingerprints,omitempty"`
-	dropLocationsTag    []sarifLocation      `json:"locations"`
 }
 
 type sarifLocation struct {
