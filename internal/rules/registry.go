@@ -29,6 +29,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&ReadOnlyRootFSRule{})
 	reg.Register(&PrivilegeEscalationRule{})
 	reg.Register(&MissingSecurityContextRule{})
+	reg.Register(&AutomountServiceAccountTokenRule{})
 
 	return reg
 }
