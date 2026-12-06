@@ -40,6 +40,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&RBACWildcardRule{})
 	reg.Register(&UnsafeSysctlsRule{})
 	reg.Register(&UnmaskedProcMountRule{})
+	reg.Register(&SecretsAccessRule{})
 
 	return reg
 }
