@@ -73,6 +73,27 @@ func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, er
 	return resources, nil
 }
 
+// expand turns one decoded document into resources. A `kind: List` (as printed by
+// `kubectl get -o yaml`) is flattened into its items.
+func (p *Parser) expand(node map[string]interface{}, filePath string) []domain.Resource {
+	if kind, _ := node["kind"].(string); kind == "List" {
+		items, _ := node["items"].([]interface{})
+		out := make([]domain.Resource, 0, len(items))
+		for _, it := range items {
+			if m, ok := it.(map[string]interface{}); ok {
+				if res, ok := p.ConvertNodeToResource(m, filePath); ok {
+					out = append(out, res)
+				}
+			}
+		}
+		return out
+	}
+	if res, ok := p.ConvertNodeToResource(node, filePath); ok {
+		return []domain.Resource{res}
+	}
+	return nil
+}
+
 // ConvertNodeToResource converts an unmarshaled YAML map into a domain.Resource.
 // It extracts the embedded PodSpec based on controller type (Deployment -> spec.template.spec,
 // CronJob -> spec.jobTemplate.spec.template.spec) so rules evaluate pod security context consistently.
