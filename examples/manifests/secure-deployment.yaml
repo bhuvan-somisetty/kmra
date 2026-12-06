@@ -15,6 +15,9 @@ spec:
       labels:
         app: secure-app
     spec:
+      # Fix (KS-019 & KS-012): Dedicated service account, no API token mounted
+      serviceAccountName: secure-app
+      automountServiceAccountToken: false
       # Fix (KS-011 & KS-002): Top-level SecurityContext enforcing non-root execution
       securityContext:
         runAsNonRoot: true
