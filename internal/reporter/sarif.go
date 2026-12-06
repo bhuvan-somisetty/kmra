@@ -33,12 +33,12 @@ type sarifDriver struct {
 }
 
 type sarifRule struct {
-	ID                   string               `json:"id"`
-	Name                 string               `json:"name"`
-	ShortDescription     sarifMultiformatText `json:"shortDescription"`
-	FullDescription      sarifMultiformatText `json:"fullDescription"`
-	HelpURI              string               `json:"helpUri"`
-	Properties           map[string]interface{}`json:"properties"`
+	ID               string                 `json:"id"`
+	Name             string                 `json:"name"`
+	ShortDescription sarifMultiformatText   `json:"shortDescription"`
+	FullDescription  sarifMultiformatText   `json:"fullDescription"`
+	HelpURI          string                 `json:"helpUri"`
+	Properties       map[string]interface{} `json:"properties"`
 }
 
 type sarifMultiformatText struct {
@@ -46,10 +46,10 @@ type sarifMultiformatText struct {
 }
 
 type sarifResult struct {
-	RuleID    string             `json:"ruleId"`
-	Level     string             `json:"level"`
+	RuleID    string               `json:"ruleId"`
+	Level     string               `json:"level"`
 	Message   sarifMultiformatText `json:"message"`
-	Locations []sarifLocation    `json:"locations"`
+	Locations []sarifLocation      `json:"locations"`
 }
 
 type sarifLocation struct {
