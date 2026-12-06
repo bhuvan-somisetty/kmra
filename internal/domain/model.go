@@ -38,7 +38,7 @@ type Category string
 const (
 	CategoryWorkloadSecurity   Category = "Workload Security"
 	CategoryAccessControl      Category = "Access Control"
-	CategoryNetworkSecurity     Category = "Network Security"
+	CategoryNetworkSecurity    Category = "Network Security"
 	CategoryResourceManagement Category = "Resource Management"
 	CategoryStorageSecurity    Category = "Storage Security"
 )
@@ -78,14 +78,14 @@ type Violation struct {
 
 // ScanSummary contains aggregate metrics for a scan session.
 type ScanSummary struct {
-	TotalResources scannedResourceCounts `json:"scannedResources"`
-	TotalViolations int                  `json:"totalViolations"`
-	CriticalCount   int                  `json:"criticalCount"`
-	HighCount       int                  `json:"highCount"`
-	MediumCount     int                  `json:"mediumCount"`
-	LowCount        int                  `json:"lowCount"`
-	SecurityScore   int                  `json:"securityScore"` // 0 - 100
-	Grade           string               `json:"grade"`         // A+, A, B, C, D, F
+	TotalResources  scannedResourceCounts `json:"scannedResources"`
+	TotalViolations int                   `json:"totalViolations"`
+	CriticalCount   int                   `json:"criticalCount"`
+	HighCount       int                   `json:"highCount"`
+	MediumCount     int                   `json:"mediumCount"`
+	LowCount        int                   `json:"lowCount"`
+	SecurityScore   int                   `json:"securityScore"` // 0 - 100
+	Grade           string                `json:"grade"`         // A+, A, B, C, D, F
 }
 
 type scannedResourceCounts struct {
