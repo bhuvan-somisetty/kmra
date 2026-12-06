@@ -89,5 +89,14 @@ func LoadConfig(path string) (*domain.Config, error) {
 		}
 	}
 
+	if nsStr := os.Getenv("KMRA_EXCLUDED_NAMESPACES"); nsStr != "" {
+		cfg.ExcludedNamespaces = nil
+		for _, ns := range strings.Split(nsStr, ",") {
+			if ns = strings.TrimSpace(ns); ns != "" {
+				cfg.ExcludedNamespaces = append(cfg.ExcludedNamespaces, ns)
+			}
+		}
+	}
+
 	return cfg, nil
 }
