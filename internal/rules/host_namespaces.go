@@ -9,16 +9,22 @@ import (
 // HostNamespacesRule detects usage of hostNetwork, hostPID, or hostIPC.
 type HostNamespacesRule struct{}
 
-func (r *HostNamespacesRule) ID() string           { return "KS-004" }
-func (r *HostNamespacesRule) Name() string         { return "Host Namespace Sharing" }
-func (r *HostNamespacesRule) Description() string  { return "Sharing hostNetwork, hostPID, or hostIPC exposes host processes, network traffic, and shared memory to container breakouts." }
+func (r *HostNamespacesRule) ID() string   { return "KS-004" }
+func (r *HostNamespacesRule) Name() string { return "Host Namespace Sharing" }
+func (r *HostNamespacesRule) Description() string {
+	return "Sharing hostNetwork, hostPID, or hostIPC exposes host processes, network traffic, and shared memory to container breakouts."
+}
 func (r *HostNamespacesRule) Severity() domain.Severity { return domain.SeverityHigh }
 func (r *HostNamespacesRule) Category() domain.Category { return domain.CategoryNetworkSecurity }
 func (r *HostNamespacesRule) Remediation() string {
 	return "Set `hostNetwork: false`, `hostPID: false`, and `hostIPC: false` in the pod spec."
 }
-func (r *HostNamespacesRule) Reference() string { return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline" }
-func (r *HostNamespacesRule) K8sDocURL() string { return "https://kubernetes.io/docs/concepts/policy/pod-security-policy/#host-namespaces" }
+func (r *HostNamespacesRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#baseline"
+}
+func (r *HostNamespacesRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/concepts/policy/pod-security-policy/#host-namespaces"
+}
 func (r *HostNamespacesRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.2" }
 
 func (r *HostNamespacesRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
