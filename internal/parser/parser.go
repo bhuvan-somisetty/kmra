@@ -117,6 +117,9 @@ func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath str
 	meta, _ := node["metadata"].(map[string]interface{})
 	name := ""
 	namespace := "default"
+	if clusterScoped[kind] {
+		namespace = ""
+	}
 	if meta != nil {
 		if n, ok := meta["name"].(string); ok {
 			name = n
@@ -149,6 +152,14 @@ func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath str
 	}
 
 	return res, true
+}
+
+// clusterScoped lists common kinds that have no namespace, so they are not reported as "default".
+var clusterScoped = map[string]bool{
+	"Namespace": true, "Node": true, "PersistentVolume": true, "StorageClass": true,
+	"ClusterRole": true, "ClusterRoleBinding": true, "CustomResourceDefinition": true,
+	"PriorityClass": true, "IngressClass": true, "ValidatingWebhookConfiguration": true,
+	"MutatingWebhookConfiguration": true, "RuntimeClass": true,
 }
 
 // toStringMap converts a decoded YAML mapping into map[string]string, skipping non-string values.
