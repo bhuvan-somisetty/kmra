@@ -10,16 +10,22 @@ import (
 // MissingProbesRule detects containers without liveness or readiness probes configured.
 type MissingProbesRule struct{}
 
-func (r *MissingProbesRule) ID() string           { return "KS-007" }
-func (r *MissingProbesRule) Name() string         { return "Missing Health Probes" }
-func (r *MissingProbesRule) Description() string  { return "Containers lacking liveness and readiness probes cannot automatically heal or stop serving bad traffic." }
+func (r *MissingProbesRule) ID() string   { return "KS-007" }
+func (r *MissingProbesRule) Name() string { return "Missing Health Probes" }
+func (r *MissingProbesRule) Description() string {
+	return "Containers lacking liveness and readiness probes cannot automatically heal or stop serving bad traffic."
+}
 func (r *MissingProbesRule) Severity() domain.Severity { return domain.SeverityMedium }
 func (r *MissingProbesRule) Category() domain.Category { return domain.CategoryResourceManagement }
 func (r *MissingProbesRule) Remediation() string {
 	return "Define both `livenessProbe` and `readinessProbe` in the container spec."
 }
-func (r *MissingProbesRule) Reference() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/" }
-func (r *MissingProbesRule) K8sDocURL() string { return "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes" }
+func (r *MissingProbesRule) Reference() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+}
+func (r *MissingProbesRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#container-probes"
+}
 func (r *MissingProbesRule) CISBenchmark() string { return "N/A - K8s Resilience Best Practice" }
 
 func (r *MissingProbesRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
