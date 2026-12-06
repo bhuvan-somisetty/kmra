@@ -21,7 +21,9 @@ func CalculateScore(violations []domain.Violation, totalResources int, cfg *doma
 		totalDeduction += weight
 	}
 
-	score := 100 - totalDeduction
+	// Average the deduction over resources: one bad pod in a 200-resource repo should not
+	// score the same as a repo where every workload is misconfigured.
+	score := 100 - (totalDeduction+totalResources-1)/totalResources
 	if score < 0 {
 		score = 0
 	}
