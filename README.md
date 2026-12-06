@@ -32,9 +32,9 @@ and reports to your terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or *
 
 <div align="center">
 
-| **11** | **4** | **4** | **~100k** | **6** | **0–100** |
+| **27** | **4** | **7** | **~100k** | **6** | **0–100** |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| CIS-mapped rules | inputs: YAML, Helm, Kustomize, live cluster | outputs: terminal, HTML, JSON, SARIF | manifests per second | release binaries | security score + grade |
+| security rules | inputs: YAML, Helm, Kustomize, live cluster | outputs: terminal, HTML, JSON, SARIF, Markdown, JUnit, CSV | manifests per second | release binaries | security score + grade |
 
 </div>
 
