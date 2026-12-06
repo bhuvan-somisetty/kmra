@@ -59,7 +59,8 @@ and reports to your terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or *
 ### Use it in your own CI (GitHub Actions)
 ```yaml
 - run: go install github.com/bhuvan-somisetty/kmra/cmd/kmra@latest
-- run: kmra scan -p ./k8s -o sarif -f kmra.sarif --fail-score 70
+- run: kmra scan -p ./k8s -o sarif -f kmra.sarif --fail-on high
+- run: kmra scan -p ./k8s -o markdown >> "$GITHUB_STEP_SUMMARY"
 - uses: github/codeql-action/upload-sarif@v3
   if: always()
   with:
