@@ -35,6 +35,15 @@ func (p *Parser) ParseFile(filePath string) ([]domain.Resource, error) {
 	return resources, nil
 }
 
+// ParseReader parses manifests from any reader, for example os.Stdin.
+func (p *Parser) ParseReader(r io.Reader, name string) ([]domain.Resource, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read %s: %w", name, err)
+	}
+	return p.ParseBytes(data, name)
+}
+
 // ParseBytes parses a raw byte stream of multi-document YAML content.
 // It iterates through YAML document stream separators (---) using yaml.NewDecoder,
 // skipping empty or non-Kubernetes YAML blocks gracefully.
