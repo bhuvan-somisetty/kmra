@@ -35,6 +35,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&SeccompProfileRule{})
 	reg.Register(&SecretInEnvRule{})
 	reg.Register(&DropAllCapabilitiesRule{})
+	reg.Register(&ExposedServiceRule{})
 
 	return reg
 }
