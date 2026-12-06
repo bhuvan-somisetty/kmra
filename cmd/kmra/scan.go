@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
 
 	"github.com/bhuvan-somisetty/kmra/internal/config"
@@ -211,7 +212,10 @@ func executeEngineScan(target string, resources []domain.Resource, scannedFiles 
 	reg := rules.NewDefaultRegistry()
 	eng := engine.NewEngine(reg)
 
-	report, err := eng.ScanResources(context.Background(), target, resources, scannedFiles, cfg)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
+	report, err := eng.ScanResources(ctx, target, resources, scannedFiles, cfg)
 	if err != nil {
 		return fmt.Errorf("scan failed: %w", err)
 	}
