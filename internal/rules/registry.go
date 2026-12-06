@@ -43,6 +43,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&SecretsAccessRule{})
 	reg.Register(&IngressTLSRule{})
 	reg.Register(&ShareProcessNamespaceRule{})
+	reg.Register(&ClusterAdminBindingRule{})
 
 	return reg
 }
