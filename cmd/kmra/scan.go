@@ -193,18 +193,6 @@ func applyFlagOverrides(cmd *cobra.Command, cfg *domain.Config) error {
 	if !reporter.IsFormat(outputFormat) {
 		return fmt.Errorf("unknown output format %q (want one of %s)", outputFormat, strings.Join(reporter.Formats, ", "))
 	}
-	if failOn != "" {
-		threshold, err := domain.ParseSeverity(failOn)
-		if err != nil {
-			return fmt.Errorf("--fail-on: %w", err)
-		}
-		for _, v := range report.Violations {
-			if v.Severity.Rank() >= threshold.Rank() {
-				return fmt.Errorf("found %s finding %s on %s/%s (--fail-on %s)", v.Severity, v.RuleID, v.Kind, v.ResourceName, threshold)
-			}
-		}
-	}
-
 	return nil
 }
 
@@ -248,6 +236,18 @@ func executeEngineScan(target string, resources []domain.Resource, scannedFiles 
 
 	if failScore > 0 && report.Summary.SecurityScore < failScore {
 		return fmt.Errorf("security score %d is below --fail-score %d", report.Summary.SecurityScore, failScore)
+	}
+
+	if failOn != "" {
+		threshold, err := domain.ParseSeverity(failOn)
+		if err != nil {
+			return fmt.Errorf("--fail-on: %w", err)
+		}
+		for _, v := range report.Violations {
+			if v.Severity.Rank() >= threshold.Rank() {
+				return fmt.Errorf("found %s finding %s on %s/%s (--fail-on %s)", v.Severity, v.RuleID, v.Kind, v.ResourceName, threshold)
+			}
+		}
 	}
 
 	return nil
