@@ -26,6 +26,7 @@ var (
 	kubeContext   string
 	kubeNamespace string
 	failOn        string
+	onlyRules     []string
 )
 
 var scanCmd = &cobra.Command{
@@ -62,6 +63,7 @@ func init() {
 	scanCmd.PersistentFlags().IntVarP(&workerCount, "workers", "w", 4, "Number of concurrent scanning goroutines")
 	scanCmd.PersistentFlags().IntVar(&failScore, "fail-score", 0, "Exit with code 1 if security score falls below this threshold")
 
+	scanCmd.PersistentFlags().StringSliceVar(&onlyRules, "only", nil, "Run only these rule IDs, e.g. --only KS-001,KS-020")
 	scanCmd.PersistentFlags().StringVar(&failOn, "fail-on", "", "Exit with code 1 if any finding is at or above this severity")
 
 	scanClusterCmd.Flags().StringVar(&kubeConfig, "kubeconfig", "", "Path to kubeconfig file")
@@ -174,6 +176,9 @@ func applyFlagOverrides(cmd *cobra.Command, cfg *domain.Config) error {
 			return err
 		}
 		cfg.SeverityThreshold = sev
+	}
+	if len(onlyRules) > 0 {
+		cfg.OnlyRules = onlyRules
 	}
 	if !reporter.IsFormat(outputFormat) {
 		return fmt.Errorf("unknown output format %q (want one of %s)", outputFormat, strings.Join(reporter.Formats, ", "))
