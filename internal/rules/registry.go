@@ -37,6 +37,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&DropAllCapabilitiesRule{})
 	reg.Register(&ExposedServiceRule{})
 	reg.Register(&DefaultServiceAccountRule{})
+	reg.Register(&RBACWildcardRule{})
 
 	return reg
 }
