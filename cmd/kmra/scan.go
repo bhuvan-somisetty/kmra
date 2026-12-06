@@ -9,6 +9,7 @@ import (
 	"github.com/bhuvan-somisetty/kmra/internal/config"
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 	"github.com/bhuvan-somisetty/kmra/internal/engine"
+	"github.com/bhuvan-somisetty/kmra/internal/parser"
 	"github.com/bhuvan-somisetty/kmra/internal/provider"
 	"github.com/bhuvan-somisetty/kmra/internal/reporter"
 	"github.com/bhuvan-somisetty/kmra/internal/rules"
@@ -57,7 +58,7 @@ var scanKustomizeCmd = &cobra.Command{
 }
 
 func init() {
-	scanCmd.Flags().StringVarP(&targetPath, "path", "p", ".", "Path to YAML manifest file or directory")
+	scanCmd.Flags().StringVarP(&targetPath, "path", "p", ".", "Path to YAML manifest file or directory ('-' reads stdin)")
 	scanCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "terminal", "Output format: terminal, json, html, sarif, markdown, junit, csv")
 	scanCmd.PersistentFlags().StringVarP(&outputFile, "file", "f", "", "Write report output to specified file path instead of stdout")
 	scanCmd.PersistentFlags().StringVarP(&sevThreshold, "severity", "s", "LOW", "Minimum severity threshold: CRITICAL, HIGH, MEDIUM, LOW")
@@ -89,8 +90,14 @@ func runFileScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	fileProv := provider.NewFileProvider()
-	resources, scannedFiles, err := fileProv.CollectManifests(targetPath, cfg)
+	var resources []domain.Resource
+	var scannedFiles []string
+	if targetPath == "-" {
+		resources, err = parser.NewParser().ParseReader(os.Stdin, "stdin")
+		scannedFiles = []string{"stdin"}
+	} else {
+		resources, scannedFiles, err = provider.NewFileProvider().CollectManifests(targetPath, cfg)
+	}
 	if err != nil {
 		return err
 	}
