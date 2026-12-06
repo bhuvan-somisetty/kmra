@@ -7,7 +7,13 @@
 - [x] Helm chart and Kustomize overlay rendering providers.
 - [x] SARIF, HTML, JSON, and Terminal report outputs.
 
-## Q2 2026: Ecosystem Integrations (Planned)
+## Q4 2026: v1.1.0 Rule Coverage and CI Workflow (Completed)
+- [x] 27 rules covering RBAC, network exposure, seccomp, sysctls and secrets.
+- [x] Inline `kmra.io/ignore` suppressions and `--baseline` new-findings mode.
+- [x] Markdown, JUnit and CSV reporters; SARIF line regions and fingerprints.
+- [x] Redesigned HTML dashboard.
+
+## Next: Ecosystem Integrations (Planned)
 - [ ] OPA/Rego custom rule plugin support.
 - [ ] Kubescape/kubevuln custom CRD scanner integrations.
 - [ ] Webhook admission controller mode (`kmra mutate` / `kmra validate`).
