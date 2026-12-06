@@ -288,8 +288,9 @@ $ ./bin/kmra benchmark --count 1000
 ## ✦ Project Roadmap
 
 - [x] **v1.0.0**: Core worker pool scanner engine, `client-go` cluster provider, Helm/Kustomize providers, SARIF/HTML reporters.
-- [ ] **v1.1.0**: Custom OPA/Rego policy evaluation engine integration.
-- [ ] **v1.2.0**: K8s Validating Admission Webhook mode (`kmra validate`).
+- [x] **v1.1.0**: 27 rules (RBAC, network, seccomp, secrets), inline suppressions, baselines, Markdown/JUnit/CSV output, SARIF line numbers, redesigned HTML report.
+- [ ] **v1.2.0**: Custom OPA/Rego policy evaluation engine integration.
+- [ ] **v1.3.0**: K8s Validating Admission Webhook mode (`kmra validate`).
 
 ---
 
