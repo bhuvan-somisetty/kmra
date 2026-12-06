@@ -31,6 +31,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&MissingSecurityContextRule{})
 	reg.Register(&AutomountServiceAccountTokenRule{})
 	reg.Register(&HostPortRule{})
+	reg.Register(&DefaultNamespaceRule{})
 
 	return reg
 }
