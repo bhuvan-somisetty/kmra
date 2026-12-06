@@ -165,7 +165,7 @@ func extractPodSpec(kind string, spec map[string]interface{}) map[string]interfa
 	switch kind {
 	case "Pod":
 		return spec
-	case "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job":
+	case "Deployment", "StatefulSet", "DaemonSet", "ReplicaSet", "Job", "ReplicationController", "Rollout":
 		if tmpl, ok := spec["template"].(map[string]interface{}); ok {
 			if tmplSpec, ok := tmpl["spec"].(map[string]interface{}); ok {
 				return tmplSpec
