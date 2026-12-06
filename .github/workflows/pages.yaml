@@ -31,7 +31,10 @@ jobs:
           ./bin/kmra scan -p ./examples/manifests -o html -f site/index.html || true
           ./bin/kmra scan -p ./examples/manifests/vulnerable-pod.yaml -o html -f site/vulnerable.html || true
           ./bin/kmra scan -p ./examples/manifests/secure-deployment.yaml -o html -f site/secure.html || true
+          ./bin/kmra scan -p ./examples/manifests/rbac-risky.yaml -o html -f site/rbac.html || true
+          ./bin/kmra scan -p ./examples/manifests/exposed-network.yaml -o html -f site/network.html || true
           ./bin/kmra scan -p ./examples/manifests -o json -f site/report.json || true
+          ./bin/kmra scan -p ./examples/manifests -o sarif -f site/report.sarif || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
