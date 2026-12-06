@@ -194,8 +194,43 @@ make build
 
 ### 5. List All Registered Security Rules
 ```bash
-./bin/kmra rules
+./bin/kmra rules            # table
+./bin/kmra rules -o json    # for tooling
+./bin/kmra explain KS-016   # why it matters, how to fix, how to suppress
 ```
+
+### 6. Gate CI and Track Only New Findings
+```bash
+./bin/kmra scan -p ./k8s --fail-on high                          # exit 1 on any HIGH or CRITICAL finding
+./bin/kmra scan -p ./k8s -o json -f baseline.json                # save today's findings
+./bin/kmra scan -p ./k8s --baseline baseline.json --fail-on low  # fail only on findings added since
+./bin/kmra scan -p ./k8s --only KS-001,KS-020                    # run a chosen set of rules
+```
+
+### 7. Pipe Rendered Manifests Through stdin
+```bash
+helm template ./chart | ./bin/kmra scan -p -
+kubectl get deploy -A -o yaml | ./bin/kmra scan -p - -o markdown
+```
+
+### 8. Accept a Risk on One Resource
+```yaml
+metadata:
+  annotations:
+    kmra.io/ignore: "KS-007,KS-014"   # or "all"
+```
+Suppressed findings are left out of the score and counted separately in every report.
+
+### Output Formats
+| Flag | Use it for |
+|---|---|
+| `-o terminal` | coloured tables (default) |
+| `-o html` | the self-contained dashboard shown above |
+| `-o json` | automation and `--baseline` input |
+| `-o sarif` | GitHub Code Scanning, with line numbers and stable fingerprints |
+| `-o markdown` | PR comments and `$GITHUB_STEP_SUMMARY` |
+| `-o junit` | GitLab, Jenkins and Azure test dashboards |
+| `-o csv` | spreadsheets and audit evidence |
 
 ---
 
