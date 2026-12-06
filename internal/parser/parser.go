@@ -43,22 +43,29 @@ func (p *Parser) ParseBytes(data []byte, filePath string) ([]domain.Resource, er
 
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
 	for {
-		var node map[string]interface{}
-		err := decoder.Decode(&node)
+		var doc yaml.Node
+		err := decoder.Decode(&doc)
 		if err != nil {
 			if err == io.EOF {
 				break
 			}
-			// Skip malformed documents in multi-doc YAML streams to remain resilient during bulk scans.
+			// A syntax error stops the decoder; return what was parsed so far.
+			break
+		}
+
+		var node map[string]interface{}
+		if err := doc.Decode(&node); err != nil || len(node) == 0 {
+			// Skip malformed or empty documents in multi-doc YAML streams to remain resilient during bulk scans.
 			continue
 		}
 
-		if len(node) == 0 {
-			continue
+		line := doc.Line
+		if len(doc.Content) > 0 {
+			line = doc.Content[0].Line
 		}
 
-		res, ok := p.ConvertNodeToResource(node, filePath)
-		if ok {
+		for _, res := range p.expand(node, filePath) {
+			res.Line = line
 			resources = append(resources, res)
 		}
 	}
