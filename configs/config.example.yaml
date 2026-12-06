@@ -1,9 +1,24 @@
-# kmra Example Configuration Template
+# kmra example configuration. Copy to .kmra.yaml in the directory you scan.
+
+# Rules to skip everywhere (use the kmra.io/ignore annotation to skip one resource instead).
 ignoredRules: []
+
+# Run only these rules. Empty means every rule.
+onlyRules: []
+
+# Namespaces whose resources are not evaluated. Env override: KMRA_EXCLUDED_NAMESPACES=a,b
 excludedNamespaces:
   - kube-system
   - kube-public
+
+# File name globs or path fragments to skip while walking directories.
 excludedFiles: []
+
+# Minimum severity to report: CRITICAL, HIGH, MEDIUM or LOW. Env override: KMRA_SEVERITY_THRESHOLD
 severityThreshold: LOW
+
+# Concurrent scanner goroutines. Env override: KMRA_WORKERS
 workers: 4
+
+# Per-rule score deductions that replace the severity default (CRITICAL 25, HIGH 15, MEDIUM 8, LOW 3).
 customWeights: {}
