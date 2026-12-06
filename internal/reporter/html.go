@@ -19,6 +19,10 @@ const htmlTemplate = `<!DOCTYPE html>
 <meta name="theme-color" content="#0A0D0C">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230A0D0C'/><path d='M32 11 50 18v13c0 11.5-7.6 19.6-18 23-10.4-3.4-18-11.5-18-23V18z' fill='none' stroke='%232BD9A0' stroke-width='3.2' stroke-linejoin='round'/><path d='m24 32.5 6 6 11-12' fill='none' stroke='%23ECE8DF' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <title>kmra · {{ .Target }}</title>
+<meta name="description" content="kmra security report: score {{ .Summary.SecurityScore }}/100, {{ .Summary.TotalViolations }} findings across {{ .Summary.TotalResources.Total }} Kubernetes resources.">
+<meta property="og:title" content="kmra security report · grade {{ .Summary.Grade }}">
+<meta property="og:description" content="{{ .Summary.TotalViolations }} findings across {{ .Summary.TotalResources.Total }} Kubernetes resources, scanned against CIS-aligned rules.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
