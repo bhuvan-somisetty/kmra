@@ -3,7 +3,6 @@ package rules
 import (
 	"context"
 	"fmt"
-	"regexp"
 
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 )
