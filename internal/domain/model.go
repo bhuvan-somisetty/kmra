@@ -80,6 +80,8 @@ type Violation struct {
 	K8sDocURL    string   `json:"k8sDocUrl"`
 	CISBenchmark string   `json:"cisBenchmark"`
 	Line         int      `json:"line,omitempty"`
+	// Fingerprint identifies the same finding across scans (baselines, SARIF partialFingerprints).
+	Fingerprint string `json:"fingerprint,omitempty"`
 }
 
 // ScanSummary contains aggregate metrics for a scan session.
