@@ -27,7 +27,7 @@ type BaseRule struct{}
 
 // NewViolation creates a pre-populated Violation struct using rule metadata.
 func NewViolation(r Rule, res domain.Resource, message string) domain.Violation {
-	return domain.Violation{
+	v := domain.Violation{
 		RuleID:       r.ID(),
 		RuleName:     r.Name(),
 		Severity:     r.Severity(),
@@ -43,4 +43,6 @@ func NewViolation(r Rule, res domain.Resource, message string) domain.Violation 
 		CISBenchmark: r.CISBenchmark(),
 		Line:         res.Line,
 	}
+	v.Fingerprint = Fingerprint(v)
+	return v
 }
