@@ -54,6 +54,8 @@ and reports to your terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or *
 | 🐹 **Go install** | `go install github.com/bhuvan-somisetty/kmra/cmd/kmra@latest` |
 | 🛡️ **GitHub Code Scanning** | CI uploads kmra's SARIF output to this repo's [Security tab](https://github.com/bhuvan-somisetty/kmra/security/code-scanning) |
 
+<img src="docs/assets/report-preview.png" alt="kmra HTML report: grade ring, severity and category breakdown, filterable findings" width="100%" />
+
 ### Use it in your own CI (GitHub Actions)
 ```yaml
 - run: go install github.com/bhuvan-somisetty/kmra/cmd/kmra@latest
