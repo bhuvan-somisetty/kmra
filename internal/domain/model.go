@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"time"
@@ -30,6 +31,31 @@ func (s Severity) Weight() int {
 	default:
 		return 5
 	}
+}
+
+// Rank orders severities from LOW (1) to CRITICAL (4). Unknown values rank 0.
+func (s Severity) Rank() int {
+	switch s {
+	case SeverityCritical:
+		return 4
+	case SeverityHigh:
+		return 3
+	case SeverityMedium:
+		return 2
+	case SeverityLow:
+		return 1
+	default:
+		return 0
+	}
+}
+
+// ParseSeverity converts user input such as "high" into a Severity, rejecting unknown values.
+func ParseSeverity(s string) (Severity, error) {
+	sev := Severity(strings.ToUpper(strings.TrimSpace(s)))
+	if sev.Rank() == 0 {
+		return "", fmt.Errorf("invalid severity %q (want CRITICAL, HIGH, MEDIUM or LOW)", s)
+	}
+	return sev, nil
 }
 
 // Category organizes security rules into domain groups.
