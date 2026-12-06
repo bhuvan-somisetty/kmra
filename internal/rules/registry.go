@@ -41,6 +41,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&UnsafeSysctlsRule{})
 	reg.Register(&UnmaskedProcMountRule{})
 	reg.Register(&SecretsAccessRule{})
+	reg.Register(&IngressTLSRule{})
 
 	return reg
 }
