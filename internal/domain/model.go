@@ -54,6 +54,11 @@ type Resource struct {
 	Spec       map[string]interface{} `json:"spec"`
 	PodSpec    map[string]interface{} `json:"podSpec"`
 
+	// Object is the full decoded document, used by rules that inspect fields outside spec (RBAC, Ingress).
+	Object map[string]interface{} `json:"-"`
+	// Line is the 1-based line where the document starts in its source file.
+	Line int `json:"line,omitempty"`
+
 	// Labels and Annotations are copied from metadata so rules and suppressions can read them.
 	Labels      map[string]string `json:"labels,omitempty"`
 	Annotations map[string]string `json:"annotations,omitempty"`
