@@ -15,7 +15,7 @@ func TestReporters_Render(t *testing.T) {
 		DurationMs: 10,
 		Target:     "test-target",
 		Summary: domain.ScanSummary{
-			TotalResources: domain.ScanSummary{}.TotalResources,
+			TotalResources:  domain.ScanSummary{}.TotalResources,
 			TotalViolations: 1,
 			CriticalCount:   1,
 			SecurityScore:   75,
