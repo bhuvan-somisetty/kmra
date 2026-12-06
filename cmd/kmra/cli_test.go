@@ -56,7 +56,7 @@ func TestExplainAndRulesJSON(t *testing.T) {
 	if err != nil || !strings.Contains(out, "KS-016") || !strings.Contains(out, "secretKeyRef") {
 		t.Fatalf("explain: %v\n%s", err, out)
 	}
-	if _, err := run(t, "explain", "KS-999"); err == nil {
+	if _, err = run(t, "explain", "KS-999"); err == nil {
 		t.Fatal("expected error for unknown rule")
 	}
 	out, err = run(t, "rules", "-o", "json")
