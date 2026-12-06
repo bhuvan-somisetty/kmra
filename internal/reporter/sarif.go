@@ -71,6 +71,28 @@ type sarifArtifactLocation struct {
 	URI string `json:"uri"`
 }
 
+// securitySeverity maps kmra severities to the CVSS-like scores GitHub code scanning expects.
+func securitySeverity(s domain.Severity) string {
+	switch s {
+	case domain.SeverityCritical:
+		return "9.5"
+	case domain.SeverityHigh:
+		return "7.5"
+	case domain.SeverityMedium:
+		return "5.0"
+	default:
+		return "2.0"
+	}
+}
+
+// region returns a SARIF region for a known line, or nil when the line is unknown.
+func region(line int) *sarifRegion {
+	if line <= 0 {
+		return nil
+	}
+	return &sarifRegion{StartLine: line}
+}
+
 func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 	ruleMap := make(map[string]sarifRule)
 	var results []sarifResult
@@ -88,9 +110,11 @@ func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 				},
 				HelpURI: v.K8sDocURL,
 				Properties: map[string]interface{}{
-					"category":     string(v.Category),
-					"remediation":  v.Remediation,
-					"cisBenchmark": v.CISBenchmark,
+					"category":          string(v.Category),
+					"remediation":       v.Remediation,
+					"cisBenchmark":      v.CISBenchmark,
+					"security-severity": securitySeverity(v.Severity),
+					"tags":              []string{"security", "kubernetes"},
 				},
 			}
 		}
