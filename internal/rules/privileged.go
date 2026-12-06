@@ -52,7 +52,7 @@ func (r *PrivilegedContainerRule) Evaluate(ctx context.Context, res domain.Resou
 func extractContainers(podSpec map[string]interface{}) []map[string]interface{} {
 	var result []map[string]interface{}
 
-	for _, key := range []string{"containers", "initContainers"} {
+	for _, key := range []string{"containers", "initContainers", "ephemeralContainers"} {
 		if rawList, ok := podSpec[key].([]interface{}); ok {
 			for _, item := range rawList {
 				if containerMap, ok := item.(map[string]interface{}); ok {
