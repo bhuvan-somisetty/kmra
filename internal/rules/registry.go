@@ -44,6 +44,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&IngressTLSRule{})
 	reg.Register(&ShareProcessNamespaceRule{})
 	reg.Register(&ClusterAdminBindingRule{})
+	reg.Register(&SELinuxOptionsRule{})
 
 	return reg
 }
