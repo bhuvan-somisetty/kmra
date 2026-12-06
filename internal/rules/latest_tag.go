@@ -11,16 +11,22 @@ import (
 // LatestTagRule detects containers using the ':latest' image tag or lacking explicit tags.
 type LatestTagRule struct{}
 
-func (r *LatestTagRule) ID() string           { return "KS-003" }
-func (r *LatestTagRule) Name() string         { return "Use of Mutable Image Tag" }
-func (r *LatestTagRule) Description() string  { return "Using ':latest' image tags can lead to non-deterministic deployments and untracked container updates." }
+func (r *LatestTagRule) ID() string   { return "KS-003" }
+func (r *LatestTagRule) Name() string { return "Use of Mutable Image Tag" }
+func (r *LatestTagRule) Description() string {
+	return "Using ':latest' image tags can lead to non-deterministic deployments and untracked container updates."
+}
 func (r *LatestTagRule) Severity() domain.Severity { return domain.SeverityMedium }
 func (r *LatestTagRule) Category() domain.Category { return domain.CategoryWorkloadSecurity }
 func (r *LatestTagRule) Remediation() string {
 	return "Use explicit immutable image tags or SHA256 digest pins (e.g., `image: myapp:v1.2.3` or `@sha256:...`)."
 }
-func (r *LatestTagRule) Reference() string { return "https://kubernetes.io/docs/concepts/configuration/overview/#container-images" }
-func (r *LatestTagRule) K8sDocURL() string { return "https://kubernetes.io/docs/concepts/containers/images/" }
+func (r *LatestTagRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/configuration/overview/#container-images"
+}
+func (r *LatestTagRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/concepts/containers/images/"
+}
 func (r *LatestTagRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.10" }
 
 func (r *LatestTagRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
