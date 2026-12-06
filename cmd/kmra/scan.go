@@ -87,7 +87,7 @@ func runFileScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if err := applyFlagOverrides(cmd, cfg); err != nil {
+	if err = applyFlagOverrides(cmd, cfg); err != nil {
 		return err
 	}
 
@@ -117,7 +117,7 @@ func runClusterScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if err := applyFlagOverrides(cmd, cfg); err != nil {
+	if err = applyFlagOverrides(cmd, cfg); err != nil {
 		return err
 	}
 
@@ -141,7 +141,7 @@ func runHelmScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if err := applyFlagOverrides(cmd, cfg); err != nil {
+	if err = applyFlagOverrides(cmd, cfg); err != nil {
 		return err
 	}
 
@@ -161,7 +161,7 @@ func runKustomizeScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if err := applyFlagOverrides(cmd, cfg); err != nil {
+	if err = applyFlagOverrides(cmd, cfg); err != nil {
 		return err
 	}
 
