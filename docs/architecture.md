@@ -93,6 +93,24 @@ This document details the architectural design, component interactions, and engi
 
 ---
 
+### ADR 005: Inline Suppressions and Fingerprinted Baselines
+- **Status**: Accepted
+- **Context**: Teams adopting a scanner on an existing repo get hundreds of findings at once, and some risks are accepted on purpose.
+- **Decision**: Resources can carry `kmra.io/ignore: "KS-xxx,..."`; the engine skips those rule evaluations and counts them in `suppressedCount`.
+  Every finding gets a fingerprint (SHA-256 of rule, kind, namespace, resource, file and message, without the line number) so
+  `--baseline` can hide findings that already existed and SARIF `partialFingerprints` keep GitHub alerts stable across edits.
+- **Consequences**: Exceptions live next to the manifest they apply to and are reviewed in the same PR; CI can fail only on new risk.
+
+---
+
+### ADR 006: Score Normalised by Resource Count
+- **Status**: Accepted
+- **Context**: Subtracting every deduction from 100 drove any repo with more than a handful of findings to 0, so the score stopped comparing anything.
+- **Decision**: The score is `100 - ceil(total deduction / resources)`, floored at 0, with the same grade bands.
+- **Consequences**: A single misconfigured workload among many lowers the grade without hiding the difference between a mostly clean repo and a broken one.
+
+---
+
 ## 🔄 Concurrency Data Flow Model
 
 ```
