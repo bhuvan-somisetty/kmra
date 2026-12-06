@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/bhuvan-somisetty/kmra/internal/config"
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
@@ -77,11 +78,8 @@ func runFileScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	if workerCount > 0 {
-		cfg.Workers = workerCount
-	}
-	if sevThreshold != "" {
-		cfg.SeverityThreshold = domain.Severity(sevThreshold)
+	if err := applyFlagOverrides(cmd, cfg); err != nil {
+		return err
 	}
 
 	fileProv := provider.NewFileProvider()
@@ -101,6 +99,10 @@ func runFileScan(cmd *cobra.Command, args []string) error {
 func runClusterScan(cmd *cobra.Command, args []string) error {
 	cfg, err := config.LoadConfig(cfgFile)
 	if err != nil {
+		return err
+	}
+
+	if err := applyFlagOverrides(cmd, cfg); err != nil {
 		return err
 	}
 
@@ -124,6 +126,10 @@ func runHelmScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
+	if err := applyFlagOverrides(cmd, cfg); err != nil {
+		return err
+	}
+
 	chartPath := args[0]
 	helmProv := provider.NewHelmProvider()
 	resources, err := helmProv.RenderAndParse(chartPath)
@@ -140,6 +146,10 @@ func runKustomizeScan(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
+	if err := applyFlagOverrides(cmd, cfg); err != nil {
+		return err
+	}
+
 	overlayPath := args[0]
 	kustProv := provider.NewKustomizeProvider()
 	resources, err := kustProv.RenderAndParse(overlayPath)
@@ -148,6 +158,24 @@ func runKustomizeScan(cmd *cobra.Command, args []string) error {
 	}
 
 	return executeEngineScan(fmt.Sprintf("kustomize://%s", overlayPath), resources, []string{overlayPath}, cfg)
+}
+
+// applyFlagOverrides lets explicitly passed CLI flags win over .kmra.yaml, and validates them.
+func applyFlagOverrides(cmd *cobra.Command, cfg *domain.Config) error {
+	if cmd.Flags().Changed("workers") && workerCount > 0 {
+		cfg.Workers = workerCount
+	}
+	if cmd.Flags().Changed("severity") {
+		sev, err := domain.ParseSeverity(sevThreshold)
+		if err != nil {
+			return err
+		}
+		cfg.SeverityThreshold = sev
+	}
+	if !reporter.IsFormat(outputFormat) {
+		return fmt.Errorf("unknown output format %q (want one of %s)", outputFormat, strings.Join(reporter.Formats, ", "))
+	}
+	return nil
 }
 
 func executeEngineScan(target string, resources []domain.Resource, scannedFiles []string, cfg *domain.Config) error {
