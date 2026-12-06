@@ -106,6 +106,7 @@ func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath str
 		FilePath:    filePath,
 		Spec:        spec,
 		PodSpec:     podSpec,
+		Object:      node,
 		Labels:      labels,
 		Annotations: annotations,
 	}
