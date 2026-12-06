@@ -5,8 +5,8 @@
 ### Catch dangerous Kubernetes configs before they reach production
 
 A fast, open-source security scanner written in Go. It checks Kubernetes YAML, Helm charts, Kustomize overlays
-and live clusters against **11 CIS-benchmark rules**, scores them **0–100**, and reports to your terminal,
-HTML, JSON or **GitHub Code Scanning (SARIF)**.
+and live clusters against **27 security rules** mapped to the CIS Benchmark and Pod Security Standards, scores them **0–100**,
+and reports to your terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or **GitHub Code Scanning (SARIF)**.
 
 [![Live report](https://img.shields.io/badge/live-sample_report-00add8?style=for-the-badge&logo=githubpages&logoColor=white)](https://bhuvan-somisetty.github.io/kmra/)
 [![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/kmra?style=for-the-badge&logo=github&color=0f172a)](https://github.com/bhuvan-somisetty/kmra/releases)
