@@ -74,7 +74,7 @@ func (r *Registry) FilteredRules(cfg *domain.Config) []Rule {
 
 	filtered := make([]Rule, 0)
 	for _, rule := range r.rules {
-		if cfg.IsRuleIgnored(rule.ID()) {
+		if cfg.IsRuleIgnored(rule.ID()) || !cfg.IsRuleSelected(rule.ID()) {
 			continue
 		}
 
@@ -85,5 +85,6 @@ func (r *Registry) FilteredRules(cfg *domain.Config) []Rule {
 
 		filtered = append(filtered, rule)
 	}
+	sort.Slice(filtered, func(i, j int) bool { return filtered[i].ID() < filtered[j].ID() })
 	return filtered
 }
