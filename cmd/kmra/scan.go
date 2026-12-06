@@ -216,6 +216,8 @@ func executeEngineScan(target string, resources []domain.Resource, scannedFiles 
 		return fmt.Errorf("scan failed: %w", err)
 	}
 
+	report.ToolVersion = Version
+
 	if baselinePath != "" {
 		seen, err := engine.LoadBaseline(baselinePath)
 		if err != nil {
