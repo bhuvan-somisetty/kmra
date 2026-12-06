@@ -106,6 +106,8 @@ func (e *Engine) ScanResources(ctx context.Context, targetName string, resources
 		collectedViolations = append(collectedViolations, v)
 	}
 
+	SortViolations(collectedViolations)
+
 	summary := e.summarize(resources, collectedViolations, cfg)
 	duration := time.Since(startTime).Milliseconds()
 
