@@ -1,0 +1,36 @@
+# A one-off migration Job whose owners accepted two findings.
+# kmra skips the listed rules for this resource and counts them as suppressed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-migrate
+  namespace: billing
+  annotations:
+    kmra.io/ignore: "KS-007,KS-014"
+spec:
+  template:
+    spec:
+      serviceAccountName: db-migrate
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/example/migrate:2.4.1
+          env:
+            # KS-016: a credential written in plain text
+            - name: DB_PASSWORD
+              value: changeme
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            limits:
+              cpu: 250m
+              memory: 256Mi
