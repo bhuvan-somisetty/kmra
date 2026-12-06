@@ -188,6 +188,19 @@ func (c *Config) IsNamespaceExcluded(ns string) bool {
 	return false
 }
 
+// IsRuleSelected reports whether a rule should run given onlyRules. An empty list selects every rule.
+func (c *Config) IsRuleSelected(ruleID string) bool {
+	if c == nil || len(c.OnlyRules) == 0 {
+		return true
+	}
+	for _, id := range c.OnlyRules {
+		if strings.EqualFold(id, ruleID) {
+			return true
+		}
+	}
+	return false
+}
+
 // IsRuleIgnored checks if a rule ID is configured in ignored rules.
 func (c *Config) IsRuleIgnored(ruleID string) bool {
 	if c == nil {
