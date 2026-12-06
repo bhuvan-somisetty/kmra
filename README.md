@@ -141,6 +141,24 @@ While exploring Kubernetes security tooling and contributing to cloud-native ope
 | **`KS-009`** | Writable Root Filesystem | **MEDIUM** | Workload Security | CIS K8s v1.23 - 5.2.8 |
 | **`KS-010`** | Allow Privilege Escalation Enabled | **HIGH** | Workload Security | CIS K8s v1.23 - 5.2.5 |
 | **`KS-011`** | Missing Security Context Definition | **MEDIUM** | Workload Security | CIS K8s v1.23 - 5.2.4 |
+| **`KS-012`** | Service Account Token Auto-Mounted | **MEDIUM** | Access Control | CIS K8s v1.8 - 5.1.6 |
+| **`KS-013`** | Container Binds Host Port | **MEDIUM** | Network Security | CIS K8s v1.8 - 5.2.13 |
+| **`KS-014`** | Workload In Default Namespace | **LOW** | Resource Management | CIS K8s v1.8 - 5.7.4 |
+| **`KS-015`** | Missing Seccomp Profile | **MEDIUM** | Workload Security | CIS K8s v1.8 - 5.7.2 |
+| **`KS-016`** | Plain-Text Secret In Environment | **HIGH** | Access Control | CIS K8s v1.8 - 5.4.1 |
+| **`KS-017`** | Capabilities Not Dropped | **LOW** | Workload Security | CIS K8s v1.8 - 5.2.9 |
+| **`KS-018`** | Service Exposed Outside Cluster | **LOW** | Network Security | Kubernetes network hardening guidance |
+| **`KS-019`** | Default Service Account Used | **LOW** | Access Control | CIS K8s v1.8 - 5.1.5 |
+| **`KS-020`** | Wildcard In RBAC Role | **HIGH** | Access Control | CIS K8s v1.8 - 5.1.3 |
+| **`KS-021`** | Unsafe Sysctl Configured | **HIGH** | Workload Security | Pod Security Standards (Baseline) |
+| **`KS-022`** | Unmasked /proc Mount | **HIGH** | Workload Security | Pod Security Standards (Baseline) |
+| **`KS-023`** | RBAC Grants Secret Access | **HIGH** | Access Control | CIS K8s v1.8 - 5.1.2 |
+| **`KS-024`** | Ingress Without TLS | **MEDIUM** | Network Security | Kubernetes network hardening guidance |
+| **`KS-025`** | Shared Process Namespace | **MEDIUM** | Workload Security | Kubernetes workload hardening guidance |
+| **`KS-026`** | cluster-admin Role Bound | **CRITICAL** | Access Control | CIS K8s v1.8 - 5.1.1 |
+| **`KS-027`** | Custom SELinux Options | **MEDIUM** | Workload Security | Pod Security Standards (Baseline) |
+
+Full details, fixes and references for every rule: [docs/rules.md](docs/rules.md).
 
 ---
 
