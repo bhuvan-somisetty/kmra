@@ -27,6 +27,7 @@ var (
 	kubeNamespace string
 	failOn        string
 	onlyRules     []string
+	baselinePath  string
 )
 
 var scanCmd = &cobra.Command{
@@ -64,6 +65,7 @@ func init() {
 	scanCmd.PersistentFlags().IntVar(&failScore, "fail-score", 0, "Exit with code 1 if security score falls below this threshold")
 
 	scanCmd.PersistentFlags().StringSliceVar(&onlyRules, "only", nil, "Run only these rule IDs, e.g. --only KS-001,KS-020")
+	scanCmd.PersistentFlags().StringVar(&baselinePath, "baseline", "", "JSON report from an earlier scan; findings already in it are hidden")
 	scanCmd.PersistentFlags().StringVar(&failOn, "fail-on", "", "Exit with code 1 if any finding is at or above this severity")
 
 	scanClusterCmd.Flags().StringVar(&kubeConfig, "kubeconfig", "", "Path to kubeconfig file")
@@ -205,6 +207,15 @@ func executeEngineScan(target string, resources []domain.Resource, scannedFiles 
 	report, err := eng.ScanResources(context.Background(), target, resources, scannedFiles, cfg)
 	if err != nil {
 		return fmt.Errorf("scan failed: %w", err)
+	}
+
+	if baselinePath != "" {
+		seen, err := engine.LoadBaseline(baselinePath)
+		if err != nil {
+			return err
+		}
+		engine.FilterBaseline(report, seen)
+		engine.RecountSummary(report, cfg)
 	}
 
 	outWriter := os.Stdout
