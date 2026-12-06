@@ -38,6 +38,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&ExposedServiceRule{})
 	reg.Register(&DefaultServiceAccountRule{})
 	reg.Register(&RBACWildcardRule{})
+	reg.Register(&UnsafeSysctlsRule{})
 
 	return reg
 }
