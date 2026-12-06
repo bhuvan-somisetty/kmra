@@ -203,7 +203,7 @@ func executeEngineScan(target string, resources []domain.Resource, scannedFiles 
 	}
 
 	if failScore > 0 && report.Summary.SecurityScore < failScore {
-		os.Exit(1)
+		return fmt.Errorf("security score %d is below --fail-score %d", report.Summary.SecurityScore, failScore)
 	}
 
 	return nil
