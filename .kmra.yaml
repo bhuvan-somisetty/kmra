@@ -3,6 +3,8 @@
 ignoredRules:
   # - KS-007 # Example: Ignore missing health probes rule
 
+onlyRules: [] # Empty runs every rule; e.g. [KS-001, KS-020]
+
 excludedNamespaces:
   - kube-system
   - kube-public
