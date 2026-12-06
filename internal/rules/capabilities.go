@@ -11,25 +11,33 @@ import (
 // DangerousCapabilitiesRule detects dangerous added Linux capabilities or failure to drop ALL.
 type DangerousCapabilitiesRule struct{}
 
-func (r *DangerousCapabilitiesRule) ID() string           { return "KS-006" }
-func (r *DangerousCapabilitiesRule) Name() string         { return "Dangerous Linux Capabilities" }
-func (r *DangerousCapabilitiesRule) Description() string  { return "Granting dangerous capabilities (e.g., CAP_SYS_ADMIN, CAP_NET_ADMIN) increases vulnerability risk." }
+func (r *DangerousCapabilitiesRule) ID() string   { return "KS-006" }
+func (r *DangerousCapabilitiesRule) Name() string { return "Dangerous Linux Capabilities" }
+func (r *DangerousCapabilitiesRule) Description() string {
+	return "Granting dangerous capabilities (e.g., CAP_SYS_ADMIN, CAP_NET_ADMIN) increases vulnerability risk."
+}
 func (r *DangerousCapabilitiesRule) Severity() domain.Severity { return domain.SeverityHigh }
 func (r *DangerousCapabilitiesRule) Category() domain.Category { return domain.CategoryAccessControl }
 func (r *DangerousCapabilitiesRule) Remediation() string {
 	return "Drop all capabilities (`capabilities.drop: ['ALL']`) and add back only strictly necessary ones."
 }
-func (r *DangerousCapabilitiesRule) Reference() string { return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted" }
-func (r *DangerousCapabilitiesRule) K8sDocURL() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container" }
-func (r *DangerousCapabilitiesRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.7" }
+func (r *DangerousCapabilitiesRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted"
+}
+func (r *DangerousCapabilitiesRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-capabilities-for-a-container"
+}
+func (r *DangerousCapabilitiesRule) CISBenchmark() string {
+	return "CIS Kubernetes Benchmark v1.23 - 5.2.7"
+}
 
 var dangerousCaps = map[string]bool{
-	"SYS_ADMIN":  true,
-	"NET_ADMIN":  true,
-	"SYS_PTRACE": true,
-	"SYS_MODULE": true,
+	"SYS_ADMIN":    true,
+	"NET_ADMIN":    true,
+	"SYS_PTRACE":   true,
+	"SYS_MODULE":   true,
 	"DAC_OVERRIDE": true,
-	"ALL":        true,
+	"ALL":          true,
 }
 
 func (r *DangerousCapabilitiesRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
