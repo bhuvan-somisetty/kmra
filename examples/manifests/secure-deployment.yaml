@@ -24,6 +24,9 @@ spec:
         runAsUser: 10001
         runAsGroup: 10001
         fsGroup: 10001
+        # Fix (KS-015): Default seccomp syscall filter
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: secure-container
           # Fix (KS-003): Immutable pinned digest tag
