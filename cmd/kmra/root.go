@@ -16,6 +16,7 @@ var RootCmd = &cobra.Command{
 	Long: `kmra is a high-performance, concurrent Kubernetes security risk analyzer designed to detect 
 security misconfigurations, privilege escalations, and best-practice violations in K8s YAML manifests, 
 live clusters, Helm charts, and Kustomize overlays.`,
+	SilenceUsage: true,
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
