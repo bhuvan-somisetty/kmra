@@ -120,6 +120,7 @@ type ScanSummary struct {
 	LowCount        int                   `json:"lowCount"`
 	SecurityScore   int                   `json:"securityScore"` // 0 - 100
 	Grade           string                `json:"grade"`         // A+, A, B, C, D, F
+	SuppressedCount int                   `json:"suppressedCount"`
 }
 
 type scannedResourceCounts struct {
