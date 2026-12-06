@@ -10,17 +10,25 @@ import (
 // PrivilegeEscalationRule detects containers allowing privilege escalation.
 type PrivilegeEscalationRule struct{}
 
-func (r *PrivilegeEscalationRule) ID() string           { return "KS-010" }
-func (r *PrivilegeEscalationRule) Name() string         { return "Allow Privilege Escalation Enabled" }
-func (r *PrivilegeEscalationRule) Description() string  { return "Allowing privilege escalation permits child processes to gain more privileges than their parent process." }
+func (r *PrivilegeEscalationRule) ID() string   { return "KS-010" }
+func (r *PrivilegeEscalationRule) Name() string { return "Allow Privilege Escalation Enabled" }
+func (r *PrivilegeEscalationRule) Description() string {
+	return "Allowing privilege escalation permits child processes to gain more privileges than their parent process."
+}
 func (r *PrivilegeEscalationRule) Severity() domain.Severity { return domain.SeverityHigh }
 func (r *PrivilegeEscalationRule) Category() domain.Category { return domain.CategoryWorkloadSecurity }
 func (r *PrivilegeEscalationRule) Remediation() string {
 	return "Set `securityContext.allowPrivilegeEscalation: false` on all container security contexts."
 }
-func (r *PrivilegeEscalationRule) Reference() string { return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted" }
-func (r *PrivilegeEscalationRule) K8sDocURL() string { return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" }
-func (r *PrivilegeEscalationRule) CISBenchmark() string { return "CIS Kubernetes Benchmark v1.23 - 5.2.5" }
+func (r *PrivilegeEscalationRule) Reference() string {
+	return "https://kubernetes.io/docs/concepts/security/pod-security-standards/#restricted"
+}
+func (r *PrivilegeEscalationRule) K8sDocURL() string {
+	return "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/"
+}
+func (r *PrivilegeEscalationRule) CISBenchmark() string {
+	return "CIS Kubernetes Benchmark v1.23 - 5.2.5"
+}
 
 func (r *PrivilegeEscalationRule) Evaluate(ctx context.Context, res domain.Resource) ([]domain.Violation, error) {
 	var violations []domain.Violation
