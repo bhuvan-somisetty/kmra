@@ -41,5 +41,6 @@ func NewViolation(r Rule, res domain.Resource, message string) domain.Violation 
 		Reference:    r.Reference(),
 		K8sDocURL:    r.K8sDocURL(),
 		CISBenchmark: r.CISBenchmark(),
+		Line:         res.Line,
 	}
 }
