@@ -3,6 +3,8 @@ package reporter
 import (
 	"encoding/json"
 	"io"
+	"sort"
+	"strings"
 
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 )
@@ -155,6 +157,12 @@ func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 	for _, r := range ruleMap {
 		rules = append(rules, r)
 	}
+	sort.Slice(rules, func(i, j int) bool { return rules[i].ID < rules[j].ID })
+
+	toolVersion := strings.TrimPrefix(report.ToolVersion, "v")
+	if toolVersion == "" {
+		toolVersion = "dev"
+	}
 
 	output := sarifReport{
 		Schema:  "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
@@ -164,7 +172,7 @@ func (sr *SARIFReporter) Render(report *domain.Report, w io.Writer) error {
 				Tool: sarifTool{
 					Driver: sarifDriver{
 						Name:           "kmra",
-						Version:        "1.0.0",
+						Version:        toolVersion,
 						InformationURI: "https://github.com/bhuvan-somisetty/kmra",
 						Rules:          rules,
 					},
