@@ -58,6 +58,9 @@ func LoadConfig(path string) (*domain.Config, error) {
 				if fileCfg.Workers > 0 {
 					cfg.Workers = fileCfg.Workers
 				}
+				if len(fileCfg.OnlyRules) > 0 {
+					cfg.OnlyRules = fileCfg.OnlyRules
+				}
 				if fileCfg.CustomWeights != nil {
 					cfg.CustomWeights = fileCfg.CustomWeights
 				}
