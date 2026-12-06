@@ -42,6 +42,7 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(&UnmaskedProcMountRule{})
 	reg.Register(&SecretsAccessRule{})
 	reg.Register(&IngressTLSRule{})
+	reg.Register(&ShareProcessNamespaceRule{})
 
 	return reg
 }
