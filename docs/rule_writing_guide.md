@@ -66,3 +66,21 @@ func NewDefaultRegistry() *Registry {
     return reg
 }
 ```
+
+
+## Helpers and tests for new rules
+
+`internal/rules/helpers.go` holds small readers for decoded YAML: `asMap`, `asSlice`, `toInt`, `containsString`,
+`containerName` and `seccompType`. `extractContainers` returns regular, init and ephemeral containers.
+Rules that look outside the pod spec (RBAC, Ingress, Services) read `res.Spec` or the full document in `res.Object`.
+
+Tests use the helpers in `internal/rules/testhelpers_test.go`:
+
+```go
+func TestHostPortRule(t *testing.T) {
+	bad := ctr(obj{"ports": list{obj{"containerPort": 80, "hostPort": 8080}}})
+	assertCount(t, &HostPortRule{}, podRes(containers(bad)), 1)
+}
+```
+
+Every new rule needs one positive and one negative case, a row in `docs/rules.md` and a `reg.Register` line in `registry.go`.
