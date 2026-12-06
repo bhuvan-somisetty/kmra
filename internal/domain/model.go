@@ -79,6 +79,7 @@ type Violation struct {
 	Reference    string   `json:"reference"`
 	K8sDocURL    string   `json:"k8sDocUrl"`
 	CISBenchmark string   `json:"cisBenchmark"`
+	Line         int      `json:"line,omitempty"`
 }
 
 // ScanSummary contains aggregate metrics for a scan session.
