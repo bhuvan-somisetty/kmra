@@ -20,6 +20,12 @@ func GetReporter(format string) Reporter {
 		return &HTMLReporter{}
 	case "sarif":
 		return &SARIFReporter{}
+	case "markdown", "md":
+		return &MarkdownReporter{}
+	case "junit":
+		return &JUnitReporter{}
+	case "csv":
+		return &CSVReporter{}
 	default:
 		return &TerminalReporter{}
 	}
