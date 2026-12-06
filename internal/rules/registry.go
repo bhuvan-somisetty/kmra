@@ -1,6 +1,8 @@
 package rules
 
 import (
+	"sort"
+
 	"github.com/bhuvan-somisetty/kmra/internal/config"
 	"github.com/bhuvan-somisetty/kmra/internal/domain"
 )
@@ -48,6 +50,7 @@ func (r *Registry) All() []Rule {
 	for _, rule := range r.rules {
 		list = append(list, rule)
 	}
+	sort.Slice(list, func(i, j int) bool { return list[i].ID() < list[j].ID() })
 	return list
 }
 
