@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/bhuvan-somisetty/kmra/internal/config"
@@ -48,6 +49,7 @@ func (e *Engine) ScanResources(ctx context.Context, targetName string, resources
 	violationChan := make(chan domain.Violation, len(resources)*len(activeRules))
 
 	var wg sync.WaitGroup
+	var suppressed int64
 
 	// Launch fixed worker pool. Workers listen on resChan and ctx.Done() simultaneously
 	// to ensure immediate exit if context cancellation is triggered upstream.
@@ -74,6 +76,10 @@ func (e *Engine) ScanResources(ctx context.Context, targetName string, resources
 						case <-ctx.Done():
 							return
 						default:
+							if IsSuppressed(res, rule.ID()) {
+								atomic.AddInt64(&suppressed, 1)
+								continue
+							}
 							violations, err := rule.Evaluate(ctx, res)
 							if err != nil {
 								continue
@@ -109,6 +115,7 @@ func (e *Engine) ScanResources(ctx context.Context, targetName string, resources
 	SortViolations(collectedViolations)
 
 	summary := e.summarize(resources, collectedViolations, cfg)
+	summary.SuppressedCount = int(atomic.LoadInt64(&suppressed))
 	duration := time.Since(startTime).Milliseconds()
 
 	report := &domain.Report{
