@@ -89,20 +89,43 @@ func (p *Parser) ConvertNodeToResource(node map[string]interface{}, filePath str
 		}
 	}
 
+	var labels, annotations map[string]string
+	if meta != nil {
+		labels = toStringMap(meta["labels"])
+		annotations = toStringMap(meta["annotations"])
+	}
+
 	spec, _ := node["spec"].(map[string]interface{})
 	podSpec := extractPodSpec(kind, spec)
 
 	res := domain.Resource{
-		APIVersion: apiVersion,
-		Kind:       kind,
-		Name:       name,
-		Namespace:  namespace,
-		FilePath:   filePath,
-		Spec:       spec,
-		PodSpec:    podSpec,
+		APIVersion:  apiVersion,
+		Kind:        kind,
+		Name:        name,
+		Namespace:   namespace,
+		FilePath:    filePath,
+		Spec:        spec,
+		PodSpec:     podSpec,
+		Labels:      labels,
+		Annotations: annotations,
 	}
 
 	return res, true
+}
+
+// toStringMap converts a decoded YAML mapping into map[string]string, skipping non-string values.
+func toStringMap(v interface{}) map[string]string {
+	raw, ok := v.(map[string]interface{})
+	if !ok || len(raw) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(raw))
+	for k, val := range raw {
+		if s, ok := val.(string); ok {
+			out[k] = s
+		}
+	}
+	return out
 }
 
 func extractPodSpec(kind string, spec map[string]interface{}) map[string]interface{} {
