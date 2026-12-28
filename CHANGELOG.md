@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-28
+
+### Added
+- `CITATION.cff` with author ORCID, so each release can be archived and cited with a DOI.
+
+### Fixed
+- Missing word in the MIT license text ("WITHOUT WARRANTY OF ANY KIND").
+
 ## [1.1.0] - 2026-12-07
 
 ### Added
