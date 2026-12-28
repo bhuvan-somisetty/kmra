@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: If you use kmra in your work, please cite it as below.
+type: software
+title: "kmra: KubeManifest Risk Analyzer"
+abstract: >-
+  kmra is a security scanner for Kubernetes, written in Go. It checks Kubernetes YAML,
+  Helm charts, Kustomize overlays and live clusters against 27 security rules mapped to
+  the CIS Kubernetes Benchmark and the Pod Security Standards, gives a 0-100 security
+  score, and reports to the terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or
+  SARIF for GitHub Code Scanning.
+authors:
+  - family-names: Somisetty
+    given-names: Bhuvan
+    orcid: "https://orcid.org/0009-0003-1932-1277"
+    affiliation: Polaris School of Technology
+repository-code: "https://github.com/bhuvan-somisetty/kmra"
+url: "https://bhuvan-somisetty.github.io/kmra/"
+license: MIT
+keywords:
+  - kubernetes
+  - security
+  - static analysis
+  - cis benchmark
+  - pod security standards
+  - helm
+  - kustomize
+  - sarif
+  - go
+version: 1.1.1
+date-released: "2026-12-28"
