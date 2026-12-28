@@ -12,6 +12,7 @@ and reports to your terminal, an HTML dashboard, JSON, Markdown, JUnit, CSV or *
 [![Release](https://img.shields.io/github/v/release/bhuvan-somisetty/kmra?style=for-the-badge&logo=github&color=0f172a)](https://github.com/bhuvan-somisetty/kmra/releases)
 [![CI](https://img.shields.io/github/actions/workflow/status/bhuvan-somisetty/kmra/ci.yaml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/bhuvan-somisetty/kmra/actions)
 [![Docker](https://img.shields.io/badge/ghcr.io-kmra-2496ed?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/bhuvan-somisetty/kmra/pkgs/container/kmra)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25716155-1682d4?style=for-the-badge&logo=zenodo&logoColor=white)](https://doi.org/10.5281/zenodo.25716155)
 
 ![Go](https://img.shields.io/badge/Go_1.22-00add8?style=flat-square&logo=go&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/client--go-326ce5?style=flat-square&logo=kubernetes&logoColor=white)
