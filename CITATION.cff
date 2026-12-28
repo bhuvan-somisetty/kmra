@@ -13,6 +13,7 @@ authors:
     given-names: Bhuvan
     orcid: "https://orcid.org/0009-0003-1932-1277"
     affiliation: Polaris School of Technology
+doi: 10.5281/zenodo.25716155
 repository-code: "https://github.com/bhuvan-somisetty/kmra"
 url: "https://bhuvan-somisetty.github.io/kmra/"
 license: MIT
